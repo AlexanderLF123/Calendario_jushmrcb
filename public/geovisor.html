@@ -405,75 +405,207 @@
     vertical-align: middle;
     flex-shrink: 0;
   }
-  .kml-summary-box {
-    background: #f8fafc;
+  /* ==============================================================
+     ESTILOS DEL ÁRBOL JERÁRQUICO TIPO GOOGLE EARTH PARA KML / KMZ
+     ============================================================== */
+  .kml-tree-card {
+    background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 12px;
     margin-top: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .kml-tree-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .kml-tree-search {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+  }
+  .kml-tree-search:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+  }
+  .kml-tree-toolbar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .kml-tree-tool-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.15s;
+  }
+  .kml-tree-tool-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .kml-tree-scroll {
+    max-height: 380px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fcfdfe;
+    padding: 6px 4px;
+  }
+  .kml-node {
+    user-select: none;
+    margin-bottom: 2px;
+  }
+  .kml-node-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11.5px;
+    color: #1e293b;
+    transition: background 0.15s;
+  }
+  .kml-node-row:hover {
+    background: #eff6ff;
+  }
+  .kml-node-row.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+  .kml-toggle-btn {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #64748b;
+    border-radius: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .kml-toggle-btn:hover {
+    background: #cbd5e1;
+    color: #0f172a;
+  }
+  .kml-checkbox {
+    cursor: pointer;
+    margin: 0;
+    accent-color: #2563eb;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .kml-folder-icon {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .kml-node-label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+  }
+  .kml-folder-label {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .kml-count-badge {
+    font-size: 10px;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .kml-zoom-folder-btn {
+    font-size: 11px;
+    color: #64748b;
+    padding: 2px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+  .kml-zoom-folder-btn:hover {
+    opacity: 1;
+    background: #e2e8f0;
+  }
+  .kml-color-pill {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.25);
+  }
+  .kml-feature-sub {
+    font-size: 10px;
+    color: #64748b;
+    margin-left: auto;
+    padding-left: 6px;
+    flex-shrink: 0;
+  }
+  .kml-children {
+    padding-left: 14px;
+    border-left: 1px dashed #cbd5e1;
+    margin-left: 7px;
+    margin-top: 2px;
+  }
+  .kml-children.collapsed {
+    display: none;
   }
   .kml-stats-row {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
-    margin: 8px 0;
+    margin: 6px 0;
   }
   .kml-stat-pill {
-    background: #fff;
+    background: #f1f5f9;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 3px 8px;
-    font-size: 11px;
+    padding: 2px 8px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #334155;
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
-  .kml-feature-list {
-    max-height: 220px;
-    overflow-y: auto;
-    margin-top: 8px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-    padding: 4px;
+  @keyframes featurePulse {
+    0% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #3b82f6); stroke-width: 6; }
+    50% { filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px #60a5fa); stroke-width: 9; }
+    100% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #3b82f6); stroke-width: 6; }
   }
-  .kml-feature-item {
-    padding: 6px 8px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    font-size: 11.5px;
-    transition: background 0.15s;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .kml-feature-item:last-child {
-    border-bottom: none;
-  }
-  .kml-feature-item:hover {
-    background: #eff6ff;
-  }
-  .kml-color-pill {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    flex-shrink: 0;
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
-  }
-  .kml-feature-name {
-    flex: 1;
-    font-weight: 600;
-    color: #0f172a;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .kml-feature-sub {
-    font-size: 10px;
-    color: #64748b;
+  .kml-highlight-active {
+    animation: featurePulse 1.2s infinite alternate !important;
   }
 
   /* RESET LEAFLET DIV ICON PARA EVITAR MARCOS CUADRADOS */
@@ -1215,34 +1347,202 @@ const DISTINCT_POINT_COLORS = [
   '#ea580c'  // Naranja
 ];
 
-let kmlFeaturesRegistry = [];
+// ==============================================================
+// GESTIÓN Y PARSER JERÁRQUICO KML / KMZ ESTILO GOOGLE EARTH
+// ==============================================================
+let kmlTreeRoot = null;
+let kmlPlacemarksMap = {};
+let kmlFoldersMap = {};
+let kmlActiveLayerHighlight = null;
+let kmlHighlightTimer = null;
+let kmlNodeCounter = 0;
 
-function enfocarFeatureKml(idx) {
-  const item = kmlFeaturesRegistry[idx];
-  if (!item || !item.layer) return;
-  if (item.layer.getBounds) {
-    map.fitBounds(item.layer.getBounds(), { padding: [50, 50], maxZoom: 17 });
-  } else if (item.layer.getLatLng) {
-    map.setView(item.layer.getLatLng(), 17);
+function getDirectChildrenByTagName(parent, tagName) {
+  const result = [];
+  const target = tagName.toLowerCase();
+  const children = parent.children || parent.childNodes;
+  for (let i = 0; i < children.length; i++) {
+    const node = children[i];
+    if (node.nodeType === 1) {
+      const name = (node.localName || node.nodeName || '').replace(/^.*:/, '').toLowerCase();
+      if (name === target) result.push(node);
+    }
   }
-  setTimeout(() => {
-    item.layer.openPopup();
-  }, 250);
+  return result;
 }
 
-function buildFeaturePopupHtml(type, name, pm, extraInfo = {}, color = '#2563eb') {
-  const attrs = [];
+function getDirectChildText(parent, tagName) {
+  const children = getDirectChildrenByTagName(parent, tagName);
+  return children.length > 0 ? (children[0].textContent || '').trim() : '';
+}
 
-  // Data elements
+function categorizeCanalType(name, geomType) {
+  if (geomType === 'point') return '📍 Punto de Control / Bocatoma';
+  if (geomType === 'poly') return '🏞️ Sector / Área';
+  const n = (name || '').trim().toUpperCase();
+  if (n.startsWith('CD ') || n.startsWith('CD-') || n.includes('DERIVADOR')) return 'Canal Derivador (Principal)';
+  if (n.startsWith('L-') || n.startsWith('L -') || n.includes('LATERAL')) return 'Canal Lateral (Secundario)';
+  if (n.includes('ADUCTOR') || n.includes('ADUCCIÓN') || n.includes('ADUCCION')) return 'Canal Aductor';
+  if (n.includes('ALIVIADERO')) return 'Aliviadero';
+  if (n.includes('ENTREGA')) return 'Canal de Entrega';
+  return 'Infraestructura de Riego';
+}
+
+function calculateGeodeticLength(coords) {
+  let lenMeters = 0;
+  for (let c = 0; c < coords.length - 1; c++) {
+    lenMeters += L.latLng(coords[c][0], coords[c][1]).distanceTo(L.latLng(coords[c + 1][0], coords[c + 1][1]));
+  }
+  const lengthStr = lenMeters >= 1000 ? (lenMeters / 1000).toFixed(2) + ' km' : Math.round(lenMeters) + ' m';
+  return { meters: Math.round(lenMeters), lengthStr };
+}
+
+function pulseHighlightFeature(layer, geomType, origStyle) {
+  if (kmlActiveLayerHighlight && kmlActiveLayerHighlight !== layer) {
+    if (kmlActiveLayerHighlight._origStyle) {
+      kmlActiveLayerHighlight.setStyle(kmlActiveLayerHighlight._origStyle);
+    }
+    if (kmlActiveLayerHighlight.getElement) {
+      const el = kmlActiveLayerHighlight.getElement();
+      if (el) el.classList.remove('kml-highlight-active');
+    }
+  }
+  clearTimeout(kmlHighlightTimer);
+  kmlActiveLayerHighlight = layer;
+  layer._origStyle = origStyle;
+
+  if (geomType === 'line') {
+    layer.setStyle({ weight: Math.max(7, (origStyle.weight || 4) + 3), opacity: 1 });
+  } else if (geomType === 'point') {
+    layer.setStyle({ radius: 11, weight: 3 });
+  } else if (geomType === 'poly') {
+    layer.setStyle({ weight: 5, fillOpacity: 0.6 });
+  }
+
+  if (layer.getElement) {
+    const el = layer.getElement();
+    if (el) el.classList.add('kml-highlight-active');
+  }
+
+  kmlHighlightTimer = setTimeout(() => {
+    if (layer && layer._origStyle) {
+      layer.setStyle(layer._origStyle);
+      if (layer.getElement) {
+        const el = layer.getElement();
+        if (el) el.classList.remove('kml-highlight-active');
+      }
+    }
+    kmlActiveLayerHighlight = null;
+  }, 3500);
+}
+
+function buildRichFeaturePopupHtml(item) {
+  const geomBadge = item.geomType === 'line' ? '🌊 Canal / Línea' : item.geomType === 'point' ? '📍 Punto' : '🏞️ Polígono';
+  let html = '<div class="geo-popup-box">';
+  
+  html += '<div class="geo-popup-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px">';
+  html += '  <span style="display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">';
+  html += '    <span class="geo-popup-badge" style="background:' + item.color + '">' + geomBadge + '</span>';
+  html += '    <strong style="color:#0f172a">' + (item.name || 'Elemento') + '</strong>';
+  html += '  </span>';
+  html += '</div>';
+
+  if (item.comision) {
+    html += '<div class="geo-popup-row"><span>Comisión:</span> <strong>' + item.comision + '</strong></div>';
+  }
+  if (item.canal && item.canal !== item.comision) {
+    html += '<div class="geo-popup-row"><span>Canal / Sector:</span> <strong>' + item.canal + '</strong></div>';
+  }
+  if (item.subtipo) {
+    html += '<div class="geo-popup-row"><span>Jerarquía:</span> <strong style="color:#2563eb">' + item.subtipo + '</strong></div>';
+  }
+  if (item.lengthStr) {
+    html += '<div class="geo-popup-row"><span>Longitud:</span> <strong>' + item.lengthStr + ' (' + item.meters + ' m)</strong></div>';
+  }
+  if (item.vertices) {
+    html += '<div class="geo-popup-row"><span>Vértices de trazo:</span> <strong>' + item.vertices + ' puntos</strong></div>';
+  }
+
+  if (item.startUtm) {
+    html += '<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:4px">🚩 Inicio (Bocatoma / Origen):</div>';
+    html += '<div class="geo-popup-row"><span>Este (X):</span> <strong>' + item.startUtm.easting.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Norte (Y):</span> <strong>' + item.startUtm.northing.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Zona / Coords:</span> <strong>' + item.startUtm.zone + 'S · ' + item.startCoord[0].toFixed(5) + ', ' + item.startCoord[1].toFixed(5) + '</strong></div>';
+  }
+
+  if (item.endUtm) {
+    html += '<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:4px">🏁 Fin (Término / Entrega):</div>';
+    html += '<div class="geo-popup-row"><span>Este (X):</span> <strong>' + item.endUtm.easting.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Norte (Y):</span> <strong>' + item.endUtm.northing.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Zona / Coords:</span> <strong>' + item.endUtm.zone + 'S · ' + item.endCoord[0].toFixed(5) + ', ' + item.endCoord[1].toFixed(5) + '</strong></div>';
+  }
+
+  if (item.pointUtm) {
+    html += '<div class="geo-popup-row"><span>Este (X):</span> <strong>' + item.pointUtm.easting.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Norte (Y):</span> <strong>' + item.pointUtm.northing.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Zona UTM:</span> <strong>' + item.pointUtm.zone + ' Sur</strong></div>';
+  }
+
+  html += '<div class="geo-popup-row"><span>Color oficial KML:</span> <span style="display:inline-flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:' + item.color + ';border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,0.2)"></span><code>' + item.color + '</code></span></div>';
+
+  if (item.attrs && item.attrs.length > 0) {
+    html += '<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:6px">📋 Atributos:</div>';
+    html += '<div style="max-height:140px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin:4px 0">';
+    html += '<table class="geo-popup-attr-table" style="margin:0">';
+    item.attrs.forEach(a => {
+      html += '<tr><th>' + a.key + '</th><td>' + a.val + '</td></tr>';
+    });
+    html += '</table></div>';
+  }
+
+  if (item.descHtml) {
+    html += item.descHtml;
+  }
+
+  html += '<div class="geo-popup-actions" style="margin-top:8px">';
+  const refLat = item.startCoord ? item.startCoord[0] : (item.centerCoord ? item.centerCoord[0] : null);
+  const refLon = item.startCoord ? item.startCoord[1] : (item.centerCoord ? item.centerCoord[1] : null);
+  if (refLat !== null && refLon !== null) {
+    html += '<a class="geo-popup-btn" href="https://www.google.com/maps?q=' + refLat + ',' + refLon + '" target="_blank">🗺️ Google Maps</a>';
+  }
+  html += '<button class="geo-popup-btn" onclick="enfocarKmlPlacemark(\'' + item.id + '\')">🔍 Centrar Trazo</button>';
+  html += '</div>';
+
+  html += '</div>';
+  return html;
+}
+
+function parsePlacemarkElement(pm, parentPath, styles, styleMaps, counters) {
+  const pmName = getDirectChildText(pm, 'name') || `Elemento ${++counters.total}`;
+  const pmId = 'pm_' + (++kmlNodeCounter);
+
+  // Resolver Estilo y Color
+  let color = null;
+  let lineWidth = 3.5;
+  let lineOpacity = 0.95;
+  let polyFillOpacity = 0.35;
+
+  const inlineStyle = pm.getElementsByTagName('Style')[0];
+  let resolvedStyle = null;
+  if (inlineStyle) {
+    resolvedStyle = parseKmlStyleElement(inlineStyle);
+  } else {
+    let styleUrl = getDirectChildText(pm, 'styleUrl');
+    if (styleUrl) {
+      if (styleMaps[styleUrl]) styleUrl = styleMaps[styleUrl];
+      if (styles[styleUrl]) resolvedStyle = styles[styleUrl];
+    }
+  }
+
+  // Extraer atributos y descripción
+  const attrs = [];
   const dataEls = pm.getElementsByTagName('Data');
   for (let i = 0; i < dataEls.length; i++) {
     const d = dataEls[i];
-    const k = d.getAttribute('name') || d.getElementsByTagName('displayName')[0]?.textContent?.trim();
-    const v = d.getElementsByTagName('value')[0]?.textContent?.trim();
+    const k = d.getAttribute('name') || getDirectChildText(d, 'displayName');
+    const v = getDirectChildText(d, 'value');
     if (k && v) attrs.push({ key: k, val: v });
   }
-
-  // SchemaData / SimpleData elements
   const simpleDataEls = pm.getElementsByTagName('SimpleData');
   for (let i = 0; i < simpleDataEls.length; i++) {
     const sd = simpleDataEls[i];
@@ -1251,20 +1551,19 @@ function buildFeaturePopupHtml(type, name, pm, extraInfo = {}, color = '#2563eb'
     if (k && v) attrs.push({ key: k, val: v });
   }
 
-  // Description
-  const descEl = pm.getElementsByTagName('description')[0];
   let descHtml = '';
+  const descEl = pm.getElementsByTagName('description')[0];
   if (descEl) {
     const raw = descEl.textContent?.trim() || '';
     if (raw) {
       if (raw.includes('<table') || raw.includes('<div') || raw.includes('<p') || raw.includes('<br')) {
-        descHtml = '<div style="margin:6px 0;max-height:160px;overflow-y:auto;font-size:11px">' + raw + '</div>';
+        descHtml = '<div style="margin:6px 0;max-height:140px;overflow-y:auto;font-size:11px">' + raw + '</div>';
       } else {
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         lines.forEach(l => {
-          const colonIdx = l.indexOf(':');
-          if (colonIdx > 0 && colonIdx < 35) {
-            attrs.push({ key: l.substring(0, colonIdx).trim(), val: l.substring(colonIdx + 1).trim() });
+          const cIdx = l.indexOf(':');
+          if (cIdx > 0 && cIdx < 35) {
+            attrs.push({ key: l.substring(0, cIdx).trim(), val: l.substring(cIdx + 1).trim() });
           } else {
             descHtml += '<div style="font-size:11px;color:#475569;margin-bottom:3px">' + l + '</div>';
           }
@@ -1273,54 +1572,517 @@ function buildFeaturePopupHtml(type, name, pm, extraInfo = {}, color = '#2563eb'
     }
   }
 
-  let typeBadge = type === 'point' ? '📍 Punto' : type === 'line' ? '🌊 Canal / Línea' : '🏞️ Polígono';
+  // 1. LineString
+  const lineEl = pm.getElementsByTagName('LineString')[0];
+  if (lineEl) {
+    const coords = parseCoordinatesString(getDirectChildText(lineEl, 'coordinates'));
+    if (coords.length > 1) {
+      counters.lines++;
+      if (resolvedStyle && resolvedStyle.lineColor && resolvedStyle.lineColor.hex !== '#ffffff' && resolvedStyle.lineColor.hex !== '#000000') {
+        color = resolvedStyle.lineColor.hex;
+        lineOpacity = resolvedStyle.lineColor.opacity || 0.95;
+      } else {
+        color = DISTINCT_LINE_COLORS[counters.lines % DISTINCT_LINE_COLORS.length];
+      }
+      if (resolvedStyle && resolvedStyle.lineWidth) lineWidth = Math.max(2, Math.min(8, resolvedStyle.lineWidth));
 
-  let html = '<div class="geo-popup-box">';
-  html += '<div class="geo-popup-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px">';
-  html += '  <span style="display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">';
-  html += '    <span class="geo-popup-badge" style="background:' + color + '">' + typeBadge + '</span>';
-  html += '    <strong style="color:#0f172a">' + (name || 'Elemento') + '</strong>';
-  html += '  </span>';
-  html += '</div>';
+      const { meters, lengthStr } = calculateGeodeticLength(coords);
+      const startCoord = coords[0];
+      const endCoord = coords[coords.length - 1];
+      const midCoord = coords[Math.floor(coords.length / 2)];
+      const startUtm = latLngToUtm(startCoord[0], startCoord[1], 18);
+      const endUtm = latLngToUtm(endCoord[0], endCoord[1], 18);
+      const subtipo = categorizeCanalType(pmName, 'line');
 
-  if (extraInfo.lengthStr) {
-    html += '<div class="geo-popup-row"><span>Longitud aprox:</span> <strong>' + extraInfo.lengthStr + '</strong></div>';
-  }
-  if (extraInfo.utm) {
-    html += '<div class="geo-popup-row"><span>Este (X):</span> <strong>' + extraInfo.utm.easting.toFixed(1) + '</strong></div>';
-    html += '<div class="geo-popup-row"><span>Norte (Y):</span> <strong>' + extraInfo.utm.northing.toFixed(1) + '</strong></div>';
-    html += '<div class="geo-popup-row"><span>Zona UTM:</span> <strong>' + extraInfo.utm.zone + ' Sur</strong></div>';
-  }
-  if (extraInfo.lat !== undefined && extraInfo.lon !== undefined) {
-    html += '<div class="geo-popup-row"><span>Lat / Lon:</span> <strong>' + extraInfo.lat.toFixed(5) + ', ' + extraInfo.lon.toFixed(5) + '</strong></div>';
-  }
+      const polyline = L.polyline(coords, {
+        color: color,
+        weight: lineWidth,
+        opacity: lineOpacity
+      }).addTo(kmlGroup);
 
-  if (attrs.length > 0) {
-    html += '<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:6px">📋 Información / Atributos:</div>';
-    html += '<div style="max-height:160px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin:4px 0">';
-    html += '<table class="geo-popup-attr-table" style="margin:0">';
-    attrs.forEach(a => {
-      html += '<tr><th>' + a.key + '</th><td>' + a.val + '</td></tr>';
-    });
-    html += '</table>';
-    html += '</div>';
-  }
+      const item = {
+        id: pmId,
+        name: pmName,
+        geomType: 'line',
+        subtipo: subtipo,
+        color: color,
+        meters: meters,
+        lengthStr: lengthStr,
+        vertices: coords.length,
+        coords: coords,
+        startCoord: startCoord,
+        endCoord: endCoord,
+        centerCoord: midCoord,
+        startUtm: startUtm,
+        endUtm: endUtm,
+        comision: parentPath[1] || parentPath[0] || '',
+        canal: parentPath[2] || parentPath[1] || '',
+        attrs: attrs,
+        descHtml: descHtml,
+        layer: polyline,
+        visible: true,
+        bounds: polyline.getBounds()
+      };
 
-  if (descHtml) {
-    html += descHtml;
-  }
+      const popupHtml = buildRichFeaturePopupHtml(item);
+      polyline.bindPopup(popupHtml, { maxWidth: 330 });
+      polyline.bindTooltip(pmName + ' (' + lengthStr + ')', { sticky: true, opacity: 0.9 });
+      polyline.on('click', () => {
+        pulseHighlightFeature(polyline, 'line', { color, weight: lineWidth, opacity: lineOpacity });
+        highlightTreeNode(pmId);
+      });
 
-  html += '<div class="geo-popup-actions">';
-  if (extraInfo.lat !== undefined && extraInfo.lon !== undefined) {
-    if (type === 'point' && extraInfo.utm) {
-      html += '<button class="geo-popup-btn" onclick="guardarPuntoDirecto(' + extraInfo.utm.easting + ', ' + extraInfo.utm.northing + ', ' + extraInfo.lat + ', ' + extraInfo.lon + ')">➕ Guardar</button>';
+      kmlPlacemarksMap[pmId] = item;
+      return item;
     }
-    html += '<a class="geo-popup-btn" href="https://www.google.com/maps?q=' + extraInfo.lat + ',' + extraInfo.lon + '" target="_blank">🗺️ Google Maps</a>';
   }
-  html += '</div>';
-  html += '</div>';
 
+  // 2. Point
+  const pointEl = pm.getElementsByTagName('Point')[0];
+  if (pointEl) {
+    const coords = parseCoordinatesString(getDirectChildText(pointEl, 'coordinates'));
+    if (coords.length > 0) {
+      counters.points++;
+      const pt = coords[0];
+      const pointUtm = latLngToUtm(pt[0], pt[1], 18);
+      if (resolvedStyle && resolvedStyle.iconColor && resolvedStyle.iconColor.hex !== '#ffffff') {
+        color = resolvedStyle.iconColor.hex;
+      } else {
+        color = DISTINCT_POINT_COLORS[counters.points % DISTINCT_POINT_COLORS.length];
+      }
+      const subtipo = categorizeCanalType(pmName, 'point');
+
+      const marker = L.circleMarker(pt, {
+        radius: 7.5,
+        fillColor: color,
+        color: '#ffffff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.95
+      }).addTo(kmlGroup);
+
+      const item = {
+        id: pmId,
+        name: pmName,
+        geomType: 'point',
+        subtipo: subtipo,
+        color: color,
+        startCoord: pt,
+        centerCoord: pt,
+        pointUtm: pointUtm,
+        comision: parentPath[1] || parentPath[0] || '',
+        canal: parentPath[2] || parentPath[1] || '',
+        attrs: attrs,
+        descHtml: descHtml,
+        layer: marker,
+        visible: true,
+        bounds: L.latLngBounds([pt, pt])
+      };
+
+      const popupHtml = buildRichFeaturePopupHtml(item);
+      marker.bindPopup(popupHtml, { maxWidth: 330 });
+      marker.bindTooltip(pmName, { sticky: true, opacity: 0.9 });
+      marker.on('click', () => {
+        pulseHighlightFeature(marker, 'point', { fillColor: color, radius: 7.5, weight: 2 });
+        highlightTreeNode(pmId);
+      });
+
+      kmlPlacemarksMap[pmId] = item;
+      return item;
+    }
+  }
+
+  // 3. Polygon
+  const polyEl = pm.getElementsByTagName('Polygon')[0];
+  if (polyEl) {
+    const coords = parseCoordinatesString(getDirectChildText(polyEl, 'coordinates'));
+    if (coords.length > 2) {
+      counters.polys++;
+      if (resolvedStyle && resolvedStyle.polyColor) {
+        color = resolvedStyle.polyColor.hex;
+        polyFillOpacity = resolvedStyle.polyColor.opacity || 0.35;
+      } else if (resolvedStyle && resolvedStyle.lineColor) {
+        color = resolvedStyle.lineColor.hex;
+      } else {
+        color = DISTINCT_LINE_COLORS[counters.polys % DISTINCT_LINE_COLORS.length];
+      }
+      const subtipo = categorizeCanalType(pmName, 'poly');
+
+      const polygon = L.polygon(coords, {
+        color: color,
+        fillColor: color,
+        fillOpacity: polyFillOpacity,
+        weight: 2.5
+      }).addTo(kmlGroup);
+
+      const item = {
+        id: pmId,
+        name: pmName,
+        geomType: 'poly',
+        subtipo: subtipo,
+        color: color,
+        vertices: coords.length,
+        coords: coords,
+        centerCoord: coords[0],
+        comision: parentPath[1] || parentPath[0] || '',
+        canal: parentPath[2] || parentPath[1] || '',
+        attrs: attrs,
+        descHtml: descHtml,
+        layer: polygon,
+        visible: true,
+        bounds: polygon.getBounds()
+      };
+
+      const popupHtml = buildRichFeaturePopupHtml(item);
+      polygon.bindPopup(popupHtml, { maxWidth: 330 });
+      polygon.bindTooltip(pmName, { sticky: true, opacity: 0.9 });
+      polygon.on('click', () => {
+        pulseHighlightFeature(polygon, 'poly', { color, fillColor: color, weight: 2.5, fillOpacity: polyFillOpacity });
+        highlightTreeNode(pmId);
+      });
+
+      kmlPlacemarksMap[pmId] = item;
+      return item;
+    }
+  }
+
+  return null;
+}
+
+function parseKmlHierarchy(containerEl, styles, styleMaps, parentPath, globalBounds, counters) {
+  const isKmlDoc = containerEl.localName.toLowerCase() === 'kml' || containerEl.localName.toLowerCase() === 'document';
+  const rawName = getDirectChildText(containerEl, 'name');
+  const folderName = isKmlDoc ? (rawName || 'Capas KML') : (rawName || 'Carpeta');
+
+  // Ajustar ruta acumulada
+  const currentPath = isKmlDoc ? parentPath : [...parentPath, folderName];
+  const folderId = 'folder_' + (++kmlNodeCounter);
+
+  const folderNode = {
+    id: folderId,
+    name: folderName,
+    path: currentPath,
+    subfolders: [],
+    placemarks: [],
+    bounds: L.latLngBounds(),
+    visible: true,
+    expanded: parentPath.length < 2 // Auto-expandir los primeros 2 niveles
+  };
+
+  const directPlacemarks = getDirectChildrenByTagName(containerEl, 'Placemark');
+  directPlacemarks.forEach(pm => {
+    const item = parsePlacemarkElement(pm, currentPath, styles, styleMaps, counters);
+    if (item && item.bounds) {
+      folderNode.placemarks.push(item);
+      folderNode.bounds.extend(item.bounds);
+      globalBounds.extend(item.bounds);
+    }
+  });
+
+  const directSubfolders = getDirectChildrenByTagName(containerEl, 'Folder');
+  directSubfolders.forEach(sf => {
+    const subNode = parseKmlHierarchy(sf, styles, styleMaps, currentPath, globalBounds, counters);
+    if (subNode.placemarks.length > 0 || subNode.subfolders.length > 0) {
+      folderNode.subfolders.push(subNode);
+      if (subNode.bounds && subNode.bounds.isValid()) {
+        folderNode.bounds.extend(subNode.bounds);
+      }
+    }
+  });
+
+  kmlFoldersMap[folderId] = folderNode;
+  return folderNode;
+}
+
+function countTotalFeaturesInFolder(folder) {
+  let count = folder.placemarks.length;
+  folder.subfolders.forEach(sf => {
+    count += countTotalFeaturesInFolder(sf);
+  });
+  return count;
+}
+
+function renderFolderToHtml(folder, depth = 0) {
+  const totalCount = countTotalFeaturesInFolder(folder);
+  if (totalCount === 0 && folder.subfolders.length === 0) return '';
+
+  const isCollapsed = !folder.expanded;
+  let html = `<div class="kml-node" id="node_${folder.id}" data-type="folder" data-name="${encodeURIComponent(folder.name)}">`;
+  html += `  <div class="kml-node-row" onclick="toggleKmlFolder('${folder.id}')" title="Clic para expandir/colapsar">`;
+  html += `    <span class="kml-toggle-btn" id="toggle_${folder.id}">${isCollapsed ? '▶' : '▼'}</span>`;
+  html += `    <input type="checkbox" class="kml-checkbox" id="chk_${folder.id}" checked onclick="event.stopPropagation();toggleKmlFolderVisibility('${folder.id}', this.checked)" title="Mostrar/ocultar toda la carpeta en el mapa">`;
+  html += `    <span class="kml-folder-icon">${isCollapsed ? '📁' : '📂'}</span>`;
+  html += `    <span class="kml-node-label kml-folder-label">${folder.name}</span>`;
+  html += `    <span class="kml-count-badge">${totalCount}</span>`;
+  html += `    <span class="kml-zoom-folder-btn" onclick="event.stopPropagation();enfocarKmlFolder('${folder.id}')" title="Centrar mapa en toda la carpeta">🔍</span>`;
+  html += `  </div>`;
+
+  html += `  <div class="kml-children ${isCollapsed ? 'collapsed' : ''}" id="children_${folder.id}">`;
+
+  // Renderizar subcarpetas
+  folder.subfolders.forEach(sf => {
+    html += renderFolderToHtml(sf, depth + 1);
+  });
+
+  // Renderizar canales y laterales
+  folder.placemarks.forEach(pm => {
+    const icon = pm.geomType === 'line' ? '🌊' : pm.geomType === 'point' ? '📍' : '🏞️';
+    const subText = pm.lengthStr || pm.subtipo || '';
+    html += `    <div class="kml-node" id="node_${pm.id}" data-type="placemark" data-name="${encodeURIComponent(pm.name)}">`;
+    html += `      <div class="kml-node-row" onclick="enfocarKmlPlacemark('${pm.id}')" title="Clic para enfocar y ver información en el mapa">`;
+    html += `        <span style="width:16px"></span>`;
+    html += `        <input type="checkbox" class="kml-checkbox" id="chk_${pm.id}" checked onclick="event.stopPropagation();toggleKmlPlacemarkVisibility('${pm.id}', this.checked)" title="Mostrar/ocultar en el mapa">`;
+    html += `        <span class="kml-color-pill" style="background:${pm.color}"></span>`;
+    html += `        <span style="font-size:12px">${icon}</span>`;
+    html += `        <span class="kml-node-label" id="lbl_${pm.id}">${pm.name}</span>`;
+    if (subText) {
+      html += `        <span class="kml-feature-sub">${subText}</span>`;
+    }
+    html += `      </div>`;
+    html += `    </div>`;
+  });
+
+  html += `  </div>`;
+  html += `</div>`;
   return html;
+}
+
+function renderKmlTree(fileName, counters) {
+  const container = document.getElementById('kmlLayersList');
+  if (!container || !kmlTreeRoot) return;
+
+  let treeHtml = '';
+  // Si la raíz tiene un único folder contenedor, renderizamos sus subcarpetas directamente
+  if (kmlTreeRoot.subfolders.length === 1 && kmlTreeRoot.placemarks.length === 0) {
+    const mainFolder = kmlTreeRoot.subfolders[0];
+    treeHtml = renderFolderToHtml(mainFolder, 0);
+  } else {
+    treeHtml = renderFolderToHtml(kmlTreeRoot, 0);
+  }
+
+  container.innerHTML = `
+    <div class="kml-tree-card">
+      <div class="kml-tree-header">
+        <strong style="color:#0f172a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${fileName}">
+          📁 ${fileName}
+        </strong>
+        <span style="font-size:11px;font-weight:700;color:#16a34a;flex-shrink:0">✅ Activo</span>
+      </div>
+
+      <div class="kml-stats-row">
+        <span class="kml-stat-pill">🌊 ${counters.lines} Canales / Laterales</span>
+        ${counters.points > 0 ? `<span class="kml-stat-pill">📍 ${counters.points} Puntos</span>` : ''}
+        ${counters.polys > 0 ? `<span class="kml-stat-pill">🏞️ ${counters.polys} Áreas</span>` : ''}
+      </div>
+
+      <input type="text" id="kmlTreeSearch" class="kml-tree-search" placeholder="🔍 Buscar canal, lateral, comisión o aliviadero..." oninput="filtrarArbolKml(this.value)">
+
+      <div class="kml-tree-toolbar">
+        <button class="kml-tree-tool-btn" onclick="expandirTodoArbolKml(true)" title="Expandir todas las carpetas">➕ Expandir</button>
+        <button class="kml-tree-tool-btn" onclick="expandirTodoArbolKml(false)" title="Colapsar todas las carpetas">➖ Colapsar</button>
+        <button class="kml-tree-tool-btn" onclick="toggleTodosFeaturesKml(true)" title="Mostrar todas las capas">☑ Ver todo</button>
+        <button class="kml-tree-tool-btn" onclick="toggleTodosFeaturesKml(false)" title="Ocultar todas las capas">☐ Ocultar</button>
+        <button class="kml-tree-tool-btn" onclick="limpiarCapaKml()" style="color:#ef4444;margin-left:auto" title="Quitar KMZ del visor">✕ Quitar</button>
+      </div>
+
+      <div class="kml-tree-scroll" id="kmlTreeContainer">
+        ${treeHtml}
+      </div>
+    </div>
+  `;
+}
+
+function toggleKmlFolder(folderId) {
+  const childrenEl = document.getElementById('children_' + folderId);
+  const toggleBtn = document.getElementById('toggle_' + folderId);
+  const folder = kmlFoldersMap[folderId];
+  if (!childrenEl || !toggleBtn) return;
+
+  const isCollapsed = childrenEl.classList.contains('collapsed');
+  if (isCollapsed) {
+    childrenEl.classList.remove('collapsed');
+    toggleBtn.textContent = '▼';
+    if (folder) folder.expanded = true;
+  } else {
+    childrenEl.classList.add('collapsed');
+    toggleBtn.textContent = '▶';
+    if (folder) folder.expanded = false;
+  }
+}
+
+function setFolderAndChildrenVisibility(folder, isChecked) {
+  folder.visible = isChecked;
+  const folderChk = document.getElementById('chk_' + folder.id);
+  if (folderChk) folderChk.checked = isChecked;
+
+  folder.placemarks.forEach(pm => {
+    pm.visible = isChecked;
+    const pmChk = document.getElementById('chk_' + pm.id);
+    if (pmChk) pmChk.checked = isChecked;
+    if (isChecked) {
+      if (!kmlGroup.hasLayer(pm.layer)) kmlGroup.addLayer(pm.layer);
+    } else {
+      if (kmlGroup.hasLayer(pm.layer)) kmlGroup.removeLayer(pm.layer);
+    }
+  });
+
+  folder.subfolders.forEach(sf => {
+    setFolderAndChildrenVisibility(sf, isChecked);
+  });
+}
+
+function toggleKmlFolderVisibility(folderId, isChecked) {
+  const folder = kmlFoldersMap[folderId];
+  if (!folder) return;
+  setFolderAndChildrenVisibility(folder, isChecked);
+}
+
+function toggleKmlPlacemarkVisibility(pmId, isChecked) {
+  const pm = kmlPlacemarksMap[pmId];
+  if (!pm) return;
+  pm.visible = isChecked;
+  if (isChecked) {
+    if (!kmlGroup.hasLayer(pm.layer)) kmlGroup.addLayer(pm.layer);
+  } else {
+    if (kmlGroup.hasLayer(pm.layer)) kmlGroup.removeLayer(pm.layer);
+  }
+}
+
+function enfocarKmlPlacemark(pmId) {
+  const pm = kmlPlacemarksMap[pmId];
+  if (!pm || !pm.layer) return;
+
+  // Asegurar que esté visible en el mapa
+  if (!pm.visible) {
+    pm.visible = true;
+    const chk = document.getElementById('chk_' + pmId);
+    if (chk) chk.checked = true;
+    if (!kmlGroup.hasLayer(pm.layer)) kmlGroup.addLayer(pm.layer);
+  }
+
+  // Centrar mapa
+  if (pm.layer.getBounds) {
+    map.fitBounds(pm.layer.getBounds(), { padding: [50, 50], maxZoom: 17 });
+  } else if (pm.layer.getLatLng) {
+    map.setView(pm.layer.getLatLng(), 17);
+  }
+
+  // Animación de resaltado
+  pulseHighlightFeature(pm.layer, pm.geomType, {
+    color: pm.color,
+    weight: pm.geomType === 'line' ? 3.5 : 2,
+    opacity: 0.95
+  });
+
+  highlightTreeNode(pmId);
+
+  setTimeout(() => {
+    pm.layer.openPopup();
+  }, 250);
+}
+
+function enfocarKmlFolder(folderId) {
+  const folder = kmlFoldersMap[folderId];
+  if (!folder || !folder.bounds || !folder.bounds.isValid()) return;
+  map.fitBounds(folder.bounds, { padding: [40, 40], maxZoom: 17 });
+}
+
+function highlightTreeNode(pmId) {
+  const prevActive = document.querySelector('.kml-node-row.active');
+  if (prevActive) prevActive.classList.remove('active');
+
+  const nodeEl = document.getElementById('node_' + pmId);
+  if (nodeEl) {
+    const row = nodeEl.querySelector('.kml-node-row');
+    if (row) {
+      row.classList.add('active');
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+}
+
+function expandirTodoArbolKml(expand) {
+  Object.keys(kmlFoldersMap).forEach(fid => {
+    const childrenEl = document.getElementById('children_' + fid);
+    const toggleBtn = document.getElementById('toggle_' + fid);
+    const folder = kmlFoldersMap[fid];
+    if (folder) folder.expanded = expand;
+    if (childrenEl && toggleBtn) {
+      if (expand) {
+        childrenEl.classList.remove('collapsed');
+        toggleBtn.textContent = '▼';
+      } else {
+        childrenEl.classList.add('collapsed');
+        toggleBtn.textContent = '▶';
+      }
+    }
+  });
+}
+
+function toggleTodosFeaturesKml(visible) {
+  Object.keys(kmlPlacemarksMap).forEach(pid => {
+    toggleKmlPlacemarkVisibility(pid, visible);
+    const chk = document.getElementById('chk_' + pid);
+    if (chk) chk.checked = visible;
+  });
+  Object.keys(kmlFoldersMap).forEach(fid => {
+    const folder = kmlFoldersMap[fid];
+    if (folder) folder.visible = visible;
+    const chk = document.getElementById('chk_' + fid);
+    if (chk) chk.checked = visible;
+  });
+}
+
+function filtrarArbolKml(query) {
+  const q = (query || '').trim().toLowerCase();
+  const allNodes = document.querySelectorAll('#kmlTreeContainer .kml-node');
+
+  if (!q) {
+    allNodes.forEach(el => el.style.display = '');
+    return;
+  }
+
+  // Ocultar todos primero
+  allNodes.forEach(el => el.style.display = 'none');
+
+  // Buscar placemarks que coincidan
+  Object.keys(kmlPlacemarksMap).forEach(pid => {
+    const pm = kmlPlacemarksMap[pid];
+    const match = pm.name.toLowerCase().includes(q) ||
+                  pm.comision.toLowerCase().includes(q) ||
+                  pm.canal.toLowerCase().includes(q) ||
+                  (pm.subtipo && pm.subtipo.toLowerCase().includes(q));
+
+    if (match) {
+      const nodeEl = document.getElementById('node_' + pid);
+      if (nodeEl) nodeEl.style.display = '';
+
+      // Mostrar y expandir todos los contenedores padres
+      let parent = nodeEl.parentElement;
+      while (parent && parent.id !== 'kmlTreeContainer') {
+        if (parent.classList.contains('kml-children')) {
+          parent.classList.remove('collapsed');
+          parent.style.display = '';
+          const folderId = parent.id.replace('children_', '');
+          const tBtn = document.getElementById('toggle_' + folderId);
+          if (tBtn) tBtn.textContent = '▼';
+        }
+        if (parent.classList.contains('kml-node')) {
+          parent.style.display = '';
+        }
+        parent = parent.parentElement;
+      }
+    }
+  });
+}
+
+function limpiarCapaKml() {
+  kmlGroup.clearLayers();
+  kmlTreeRoot = null;
+  kmlPlacemarksMap = {};
+  kmlFoldersMap = {};
+  kmlNodeCounter = 0;
+  document.getElementById('kmlLayersList').innerHTML = '';
 }
 
 function renderizarKmlEnMapa(kmlText, fileName) {
@@ -1333,6 +2095,7 @@ function renderizarKmlEnMapa(kmlText, fileName) {
     return;
   }
 
+  // 1. Parsear Styles y StyleMaps
   const styles = {};
   const styleMaps = {};
 
@@ -1351,208 +2114,36 @@ function renderizarKmlEnMapa(kmlText, fileName) {
     const pairs = sm.getElementsByTagName('Pair');
     for (let j = 0; j < pairs.length; j++) {
       const p = pairs[j];
-      const key = p.getElementsByTagName('key')[0]?.textContent?.trim();
-      const styleUrl = p.getElementsByTagName('styleUrl')[0]?.textContent?.trim();
+      const key = getDirectChildText(p, 'key');
+      const styleUrl = getDirectChildText(p, 'styleUrl');
       if (key === 'normal' || !styleMaps['#' + id]) {
         styleMaps['#' + id] = styleUrl;
       }
     }
   }
 
+  // 2. Limpiar capas previas
   kmlGroup.clearLayers();
-  kmlFeaturesRegistry = [];
-  const bounds = L.latLngBounds();
-  let countFeatures = 0;
-  let countPoints = 0;
-  let countLines = 0;
-  let countPolys = 0;
+  kmlPlacemarksMap = {};
+  kmlFoldersMap = {};
+  kmlNodeCounter = 0;
 
-  for (let i = 0; i < placemarks.length; i++) {
-    const pm = placemarks[i];
-    const name = pm.getElementsByTagName('name')[0]?.textContent?.trim() || `Elemento ${i+1}`;
+  const globalBounds = L.latLngBounds();
+  const counters = { total: 0, lines: 0, points: 0, polys: 0 };
 
-    let style = null;
-    const inlineStyle = pm.getElementsByTagName('Style')[0];
-    if (inlineStyle) {
-      style = parseKmlStyleElement(inlineStyle);
-    } else {
-      let styleUrl = pm.getElementsByTagName('styleUrl')[0]?.textContent?.trim();
-      if (styleUrl) {
-        if (styleMaps[styleUrl]) styleUrl = styleMaps[styleUrl];
-        if (styles[styleUrl]) style = styles[styleUrl];
-      }
-    }
+  // 3. Parser recursivo conservando carpetas (Comisión -> Canal -> Laterales)
+  const kmlRootEl = xmlDoc.getElementsByTagName('kml')[0] || xmlDoc.documentElement;
+  const docEl = getDirectChildrenByTagName(kmlRootEl, 'Document')[0] || kmlRootEl;
 
-    // 1. PUNTOS
-    const pointEls = pm.getElementsByTagName('Point');
-    for (let pi = 0; pi < pointEls.length; pi++) {
-      const coords = parseCoordinatesString(pointEls[pi].getElementsByTagName('coordinates')[0]?.textContent || '');
-      if (coords.length > 0) {
-        const pt = coords[0];
-        const utm = latLngToUtm(pt[0], pt[1], 18);
-        const ptColor = (style && style.iconColor && style.iconColor.hex !== '#ffffff') ? style.iconColor.hex : DISTINCT_POINT_COLORS[countPoints % DISTINCT_POINT_COLORS.length];
+  kmlTreeRoot = parseKmlHierarchy(docEl, styles, styleMaps, [], globalBounds, counters);
 
-        const marker = L.circleMarker(pt, {
-          radius: 7.5,
-          fillColor: ptColor,
-          color: '#ffffff',
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.95
-        }).addTo(kmlGroup);
-
-        const popupHtml = buildFeaturePopupHtml('point', name, pm, {
-          utm, lat: pt[0], lon: pt[1]
-        }, ptColor);
-
-        marker.bindPopup(popupHtml, { maxWidth: 320 });
-        bounds.extend(pt);
-        countFeatures++;
-        countPoints++;
-
-        kmlFeaturesRegistry.push({
-          type: 'point',
-          name: name,
-          color: ptColor,
-          layer: marker,
-          detail: `X: ${utm.easting.toFixed(0)} Y: ${utm.northing.toFixed(0)}`
-        });
-      }
-    }
-
-    // 2. LÍNEAS / CANALES / TRAZOS
-    const lineEls = pm.getElementsByTagName('LineString');
-    for (let li = 0; li < lineEls.length; li++) {
-      const coords = parseCoordinatesString(lineEls[li].getElementsByTagName('coordinates')[0]?.textContent || '');
-      if (coords.length > 1) {
-        let lenMeters = 0;
-        for (let c = 0; c < coords.length - 1; c++) {
-          lenMeters += L.latLng(coords[c][0], coords[c][1]).distanceTo(L.latLng(coords[c+1][0], coords[c+1][1]));
-        }
-        const lengthStr = lenMeters >= 1000 ? (lenMeters / 1000).toFixed(2) + ' km' : Math.round(lenMeters) + ' m';
-
-        let lineColor = DISTINCT_LINE_COLORS[countLines % DISTINCT_LINE_COLORS.length];
-        let lineWidth = 4;
-        let lineOpacity = 0.95;
-
-        if (style && style.lineColor && style.lineColor.hex !== '#ffffff' && style.lineColor.hex !== '#000000') {
-          lineColor = style.lineColor.hex;
-          lineOpacity = style.lineColor.opacity || 0.95;
-        }
-        if (style && style.lineWidth) lineWidth = Math.max(2, Math.min(8, style.lineWidth));
-
-        const polyline = L.polyline(coords, {
-          color: lineColor,
-          weight: lineWidth,
-          opacity: lineOpacity
-        }).addTo(kmlGroup);
-
-        const midPt = coords[Math.floor(coords.length / 2)];
-        const utmMid = latLngToUtm(midPt[0], midPt[1], 18);
-
-        const popupHtml = buildFeaturePopupHtml('line', name, pm, {
-          lengthStr, vertices: coords.length, utm: utmMid, lat: midPt[0], lon: midPt[1]
-        }, lineColor);
-
-        polyline.bindPopup(popupHtml, { maxWidth: 320 });
-        coords.forEach(c => bounds.extend(c));
-        countFeatures++;
-        countLines++;
-
-        kmlFeaturesRegistry.push({
-          type: 'line',
-          name: name,
-          color: lineColor,
-          layer: polyline,
-          detail: lengthStr
-        });
-      }
-    }
-
-    // 3. POLÍGONOS / SECTORES
-    const polyEls = pm.getElementsByTagName('Polygon');
-    for (let pyi = 0; pyi < polyEls.length; pyi++) {
-      const coords = parseCoordinatesString(polyEls[pyi].getElementsByTagName('coordinates')[0]?.textContent || '');
-      if (coords.length > 2) {
-        let polyColor = DISTINCT_LINE_COLORS[countPolys % DISTINCT_LINE_COLORS.length];
-        let polyFillOpacity = 0.35;
-
-        if (style && style.polyColor) {
-          polyColor = style.polyColor.hex;
-          polyFillOpacity = style.polyColor.opacity || 0.35;
-        } else if (style && style.lineColor) {
-          polyColor = style.lineColor.hex;
-        }
-
-        const polygon = L.polygon(coords, {
-          color: polyColor,
-          fillColor: polyColor,
-          fillOpacity: polyFillOpacity,
-          weight: 2.5
-        }).addTo(kmlGroup);
-
-        const midPt = coords[0];
-        const popupHtml = buildFeaturePopupHtml('poly', name, pm, {
-          vertices: coords.length, lat: midPt[0], lon: midPt[1]
-        }, polyColor);
-
-        polygon.bindPopup(popupHtml, { maxWidth: 320 });
-        coords.forEach(c => bounds.extend(c));
-        countFeatures++;
-        countPolys++;
-
-        kmlFeaturesRegistry.push({
-          type: 'poly',
-          name: name,
-          color: polyColor,
-          layer: polygon,
-          detail: `${coords.length} vértices`
-        });
-      }
-    }
+  // 4. Centrar mapa en la extensión global
+  if (globalBounds.isValid()) {
+    map.fitBounds(globalBounds, { padding: [40, 40], maxZoom: 17 });
   }
 
-  if (countFeatures > 0) {
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 18 });
-
-    const previewList = kmlFeaturesRegistry.slice(0, 30);
-    let featuresListHtml = previewList.map((f, idx) => `
-      <div class="kml-feature-item" onclick="enfocarFeatureKml(${idx})" title="Hacer clic para enfocar en el mapa">
-        <div class="kml-color-pill" style="background:${f.color}"></div>
-        <div class="kml-feature-name">${f.type === 'line' ? '🌊 ' : f.type === 'point' ? '📍 ' : '🏞️ '}${f.name}</div>
-        <div class="kml-feature-sub">${f.detail}</div>
-      </div>
-    `).join('');
-
-    if (kmlFeaturesRegistry.length > 30) {
-      featuresListHtml += `<div style="font-size:10.5px;color:#64748b;text-align:center;padding:4px">... y ${kmlFeaturesRegistry.length - 30} elementos más en el mapa.</div>`;
-    }
-
-    document.getElementById('kmlLayersList').innerHTML = `
-      <div class="kml-summary-box">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <strong style="color:#0f172a;font-size:12.5px">📁 ${fileName}</strong>
-          <span style="font-size:11px;font-weight:700;color:#16a34a">✅ Cargado</span>
-        </div>
-        <div class="kml-stats-row">
-          ${countLines > 0 ? `<span class="kml-stat-pill">🌊 ${countLines} Líneas / Canales</span>` : ''}
-          ${countPoints > 0 ? `<span class="kml-stat-pill">📍 ${countPoints} Puntos</span>` : ''}
-          ${countPolys > 0 ? `<span class="kml-stat-pill">🏞️ ${countPolys} Sectores</span>` : ''}
-        </div>
-        <div style="font-size:11px;color:#475569;margin-bottom:4px;font-weight:600">
-          Haz clic en un elemento para ver su información en el mapa:
-        </div>
-        <div class="kml-feature-list">
-          ${featuresListHtml}
-        </div>
-        <div style="margin-top:10px;display:flex;gap:6px">
-          <button class="geo-btn" onclick="kmlGroup.clearLayers();kmlFeaturesRegistry=[];document.getElementById('kmlLayersList').innerHTML=''" style="color:#ef4444;font-size:11px;width:100%;justify-content:center">
-            ✕ Quitar capa del mapa
-          </button>
-        </div>
-      </div>
-    `;
-  }
+  // 5. Renderizar Árbol Interactivo tipo Google Earth
+  renderKmlTree(fileName, counters);
 }
 
 // ==============================================================
