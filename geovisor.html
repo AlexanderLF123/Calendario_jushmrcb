@@ -781,39 +781,57 @@ const RIMAC_CENTER = [-11.988, -76.885]; // Valle del Rímac (entre Ate, Chosica
 const map = L.map('map', {
   center: RIMAC_CENTER,
   zoom: 12,
-  zoomControl: false
+  zoomControl: false,
+  maxZoom: 21
 });
 
 // Control de zoom en la esquina superior derecha
 L.control.zoom({ position: 'topright' }).addTo(map);
 
 // Capas base
+// 1. Satélite Google Earth Híbrido (Máxima resolución en todo el Valle del Rímac, carreteras y canales, sin límite de zoom)
+const layerGoogleSat = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+  maxZoom: 21,
+  attribution: '&copy; Google Maps / Earth'
+});
+
+// 2. Satélite Esri World Imagery (con maxNativeZoom: 17 para que NUNCA salga "Map data not available" al hacer zoom)
+const layerEsriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxNativeZoom: 17,
+  maxZoom: 21,
+  attribution: 'Tiles &copy; Esri &mdash; IGN Perú'
+});
+
+// 3. Calles OpenStreetMap
 const layerStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; OpenStreetMap'
 });
 
-const layerSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 19,
-  attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP'
-});
-
-// Iniciar con Satélite por defecto para trabajos de campo hidráulicos
-layerSatellite.addTo(map);
-let currentLayer = 'satellite';
+// Iniciar con Google Satélite Híbrido (Google Earth) por defecto para trabajos de campo hidráulicos
+layerGoogleSat.addTo(map);
+let currentLayer = 'sat-google';
 
 function toggleMapLayer() {
   const btn = document.getElementById('btnLayerToggle');
-  if (currentLayer === 'satellite') {
-    map.removeLayer(layerSatellite);
+  if (currentLayer === 'sat-google') {
+    map.removeLayer(layerGoogleSat);
+    layerEsriSat.addTo(map);
+    currentLayer = 'sat-esri';
+    btn.innerHTML = '🛰️ Esri';
+    btn.title = 'Satélite Esri (clic para cambiar a Calles)';
+  } else if (currentLayer === 'sat-esri') {
+    map.removeLayer(layerEsriSat);
     layerStreet.addTo(map);
     currentLayer = 'street';
     btn.innerHTML = '🗺️ Calles';
+    btn.title = 'Mapa Calles (clic para cambiar a Satélite Google Earth)';
   } else {
     map.removeLayer(layerStreet);
-    layerSatellite.addTo(map);
-    currentLayer = 'satellite';
+    layerGoogleSat.addTo(map);
+    currentLayer = 'sat-google';
     btn.innerHTML = '🛰️ Satélite';
+    btn.title = 'Satélite Google Earth (clic para cambiar a Satélite Esri)';
   }
 }
 
@@ -1495,7 +1513,7 @@ function renderizarKmlEnMapa(kmlText, fileName) {
   }
 
   if (countFeatures > 0) {
-    map.fitBounds(bounds, { padding: [40, 40] });
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 18 });
 
     const previewList = kmlFeaturesRegistry.slice(0, 30);
     let featuresListHtml = previewList.map((f, idx) => `
