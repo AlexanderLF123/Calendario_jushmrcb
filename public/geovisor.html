@@ -369,6 +369,113 @@
   }
   .geo-popup-btn:hover { background: #e2e8f0; }
 
+  /* TABLA Y ESTILOS PARA POPUP Y CAPAS KML/KMZ */
+  .geo-popup-attr-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0;
+    font-size: 11px;
+    background: #fff;
+    border-radius: 4px;
+  }
+  .geo-popup-attr-table th, .geo-popup-attr-table td {
+    padding: 3px 6px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+    word-break: break-word;
+  }
+  .geo-popup-attr-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    width: 38%;
+  }
+  .geo-popup-attr-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .geo-popup-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    margin-right: 4px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .kml-summary-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 14px;
+  }
+  .kml-stats-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .kml-stat-pill {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kml-feature-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    padding: 4px;
+  }
+  .kml-feature-item {
+    padding: 6px 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 11.5px;
+    transition: background 0.15s;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .kml-feature-item:last-child {
+    border-bottom: none;
+  }
+  .kml-feature-item:hover {
+    background: #eff6ff;
+  }
+  .kml-color-pill {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+  }
+  .kml-feature-name {
+    flex: 1;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kml-feature-sub {
+    font-size: 10px;
+    color: #64748b;
+  }
+
   /* RESET LEAFLET DIV ICON PARA EVITAR MARCOS CUADRADOS */
   .leaflet-div-icon {
     background: transparent !important;
@@ -1022,76 +1129,367 @@ function parseCoordinatesString(coordsStr) {
   }).filter(coord => !isNaN(coord[0]) && !isNaN(coord[1]));
 }
 
+function kmlColorToHexAlpha(kmlColor) {
+  if (!kmlColor || typeof kmlColor !== 'string') return null;
+  kmlColor = kmlColor.trim();
+  // Formato KML estándar: aabbggrr (Alpha, Blue, Green, Red)
+  if (kmlColor.length === 8) {
+    const a = parseInt(kmlColor.substring(0, 2), 16) / 255;
+    const b = kmlColor.substring(2, 4);
+    const g = kmlColor.substring(4, 6);
+    const r = kmlColor.substring(6, 8);
+    return {
+      hex: '#' + r + g + b,
+      opacity: isNaN(a) ? 1 : Math.max(0.15, Math.round(a * 100) / 100)
+    };
+  } else if (kmlColor.length === 6) {
+    return { hex: '#' + kmlColor, opacity: 1 };
+  }
+  return null;
+}
+
+function parseKmlStyleElement(styleEl) {
+  const res = {};
+  const lineStyle = styleEl.getElementsByTagName('LineStyle')[0];
+  if (lineStyle) {
+    const color = lineStyle.getElementsByTagName('color')[0]?.textContent?.trim();
+    const width = parseFloat(lineStyle.getElementsByTagName('width')[0]?.textContent?.trim());
+    if (color) res.lineColor = kmlColorToHexAlpha(color);
+    if (!isNaN(width)) res.lineWidth = width;
+  }
+  const polyStyle = styleEl.getElementsByTagName('PolyStyle')[0];
+  if (polyStyle) {
+    const color = polyStyle.getElementsByTagName('color')[0]?.textContent?.trim();
+    const fill = polyStyle.getElementsByTagName('fill')[0]?.textContent?.trim();
+    if (color) res.polyColor = kmlColorToHexAlpha(color);
+    if (fill === '0') res.polyFill = false;
+  }
+  const iconStyle = styleEl.getElementsByTagName('IconStyle')[0];
+  if (iconStyle) {
+    const color = iconStyle.getElementsByTagName('color')[0]?.textContent?.trim();
+    if (color) res.iconColor = kmlColorToHexAlpha(color);
+  }
+  return res;
+}
+
+const DISTINCT_LINE_COLORS = [
+  '#0284c7', // Azul cielo / principal
+  '#dc2626', // Rojo
+  '#16a34a', // Verde esmeralda
+  '#d97706', // Ámbar / naranja
+  '#9333ea', // Púrpura
+  '#ea580c', // Naranja rojizo
+  '#0d9488', // Turquesa
+  '#db2777', // Rosa fucsia
+  '#4f46e5', // Índigo
+  '#65a30d', // Verde lima
+  '#0891b2', // Cian
+  '#b45309'  // Marrón ocre
+];
+
+const DISTINCT_POINT_COLORS = [
+  '#2563eb', // Azul
+  '#e11d48', // Rojo carmesí
+  '#059669', // Verde bosque
+  '#d97706', // Ámbar
+  '#7c3aed', // Violeta
+  '#0891b2', // Cian oscuro
+  '#ea580c'  // Naranja
+];
+
+let kmlFeaturesRegistry = [];
+
+function enfocarFeatureKml(idx) {
+  const item = kmlFeaturesRegistry[idx];
+  if (!item || !item.layer) return;
+  if (item.layer.getBounds) {
+    map.fitBounds(item.layer.getBounds(), { padding: [50, 50], maxZoom: 17 });
+  } else if (item.layer.getLatLng) {
+    map.setView(item.layer.getLatLng(), 17);
+  }
+  setTimeout(() => {
+    item.layer.openPopup();
+  }, 250);
+}
+
+function buildFeaturePopupHtml(type, name, pm, extraInfo = {}, color = '#2563eb') {
+  const attrs = [];
+
+  // Data elements
+  const dataEls = pm.getElementsByTagName('Data');
+  for (let i = 0; i < dataEls.length; i++) {
+    const d = dataEls[i];
+    const k = d.getAttribute('name') || d.getElementsByTagName('displayName')[0]?.textContent?.trim();
+    const v = d.getElementsByTagName('value')[0]?.textContent?.trim();
+    if (k && v) attrs.push({ key: k, val: v });
+  }
+
+  // SchemaData / SimpleData elements
+  const simpleDataEls = pm.getElementsByTagName('SimpleData');
+  for (let i = 0; i < simpleDataEls.length; i++) {
+    const sd = simpleDataEls[i];
+    const k = sd.getAttribute('name');
+    const v = sd.textContent?.trim();
+    if (k && v) attrs.push({ key: k, val: v });
+  }
+
+  // Description
+  const descEl = pm.getElementsByTagName('description')[0];
+  let descHtml = '';
+  if (descEl) {
+    const raw = descEl.textContent?.trim() || '';
+    if (raw) {
+      if (raw.includes('<table') || raw.includes('<div') || raw.includes('<p') || raw.includes('<br')) {
+        descHtml = '<div style="margin:6px 0;max-height:160px;overflow-y:auto;font-size:11px">' + raw + '</div>';
+      } else {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        lines.forEach(l => {
+          const colonIdx = l.indexOf(':');
+          if (colonIdx > 0 && colonIdx < 35) {
+            attrs.push({ key: l.substring(0, colonIdx).trim(), val: l.substring(colonIdx + 1).trim() });
+          } else {
+            descHtml += '<div style="font-size:11px;color:#475569;margin-bottom:3px">' + l + '</div>';
+          }
+        });
+      }
+    }
+  }
+
+  let typeBadge = type === 'point' ? '📍 Punto' : type === 'line' ? '🌊 Canal / Línea' : '🏞️ Polígono';
+
+  let html = '<div class="geo-popup-box">';
+  html += '<div class="geo-popup-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px">';
+  html += '  <span style="display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">';
+  html += '    <span class="geo-popup-badge" style="background:' + color + '">' + typeBadge + '</span>';
+  html += '    <strong style="color:#0f172a">' + (name || 'Elemento') + '</strong>';
+  html += '  </span>';
+  html += '</div>';
+
+  if (extraInfo.lengthStr) {
+    html += '<div class="geo-popup-row"><span>Longitud aprox:</span> <strong>' + extraInfo.lengthStr + '</strong></div>';
+  }
+  if (extraInfo.utm) {
+    html += '<div class="geo-popup-row"><span>Este (X):</span> <strong>' + extraInfo.utm.easting.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Norte (Y):</span> <strong>' + extraInfo.utm.northing.toFixed(1) + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Zona UTM:</span> <strong>' + extraInfo.utm.zone + ' Sur</strong></div>';
+  }
+  if (extraInfo.lat !== undefined && extraInfo.lon !== undefined) {
+    html += '<div class="geo-popup-row"><span>Lat / Lon:</span> <strong>' + extraInfo.lat.toFixed(5) + ', ' + extraInfo.lon.toFixed(5) + '</strong></div>';
+  }
+
+  if (attrs.length > 0) {
+    html += '<div style="font-size:10.5px;font-weight:700;color:#334155;margin-top:6px">📋 Información / Atributos:</div>';
+    html += '<div style="max-height:160px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin:4px 0">';
+    html += '<table class="geo-popup-attr-table" style="margin:0">';
+    attrs.forEach(a => {
+      html += '<tr><th>' + a.key + '</th><td>' + a.val + '</td></tr>';
+    });
+    html += '</table>';
+    html += '</div>';
+  }
+
+  if (descHtml) {
+    html += descHtml;
+  }
+
+  html += '<div class="geo-popup-actions">';
+  if (extraInfo.lat !== undefined && extraInfo.lon !== undefined) {
+    if (type === 'point' && extraInfo.utm) {
+      html += '<button class="geo-popup-btn" onclick="guardarPuntoDirecto(' + extraInfo.utm.easting + ', ' + extraInfo.utm.northing + ', ' + extraInfo.lat + ', ' + extraInfo.lon + ')">➕ Guardar</button>';
+    }
+    html += '<a class="geo-popup-btn" href="https://www.google.com/maps?q=' + extraInfo.lat + ',' + extraInfo.lon + '" target="_blank">🗺️ Google Maps</a>';
+  }
+  html += '</div>';
+  html += '</div>';
+
+  return html;
+}
+
 function renderizarKmlEnMapa(kmlText, fileName) {
   const parser = new DOMParser();
   const xmlDoc = parser.parseFromString(kmlText, 'text/xml');
   const placemarks = xmlDoc.getElementsByTagName('Placemark');
 
   if (placemarks.length === 0) {
-    alert('⚠️ El archivo KML no contiene elementos geométricos (Placemarks).');
+    alert('⚠️ El archivo KML/KMZ no contiene elementos geométricos (Placemarks).');
     return;
   }
 
+  const styles = {};
+  const styleMaps = {};
+
+  const styleEls = xmlDoc.getElementsByTagName('Style');
+  for (let i = 0; i < styleEls.length; i++) {
+    const s = styleEls[i];
+    const id = s.getAttribute('id');
+    if (id) styles['#' + id] = parseKmlStyleElement(s);
+  }
+
+  const styleMapEls = xmlDoc.getElementsByTagName('StyleMap');
+  for (let i = 0; i < styleMapEls.length; i++) {
+    const sm = styleMapEls[i];
+    const id = sm.getAttribute('id');
+    if (!id) continue;
+    const pairs = sm.getElementsByTagName('Pair');
+    for (let j = 0; j < pairs.length; j++) {
+      const p = pairs[j];
+      const key = p.getElementsByTagName('key')[0]?.textContent?.trim();
+      const styleUrl = p.getElementsByTagName('styleUrl')[0]?.textContent?.trim();
+      if (key === 'normal' || !styleMaps['#' + id]) {
+        styleMaps['#' + id] = styleUrl;
+      }
+    }
+  }
+
   kmlGroup.clearLayers();
+  kmlFeaturesRegistry = [];
   const bounds = L.latLngBounds();
   let countFeatures = 0;
+  let countPoints = 0;
+  let countLines = 0;
+  let countPolys = 0;
 
   for (let i = 0; i < placemarks.length; i++) {
     const pm = placemarks[i];
-    const name = pm.getElementsByTagName('name')[0]?.textContent || `Elemento ${i+1}`;
-    const desc = pm.getElementsByTagName('description')[0]?.textContent || '';
+    const name = pm.getElementsByTagName('name')[0]?.textContent?.trim() || `Elemento ${i+1}`;
 
-    // 1. Puntos
-    const point = pm.getElementsByTagName('Point')[0];
-    if (point) {
-      const coords = parseCoordinatesString(point.getElementsByTagName('coordinates')[0]?.textContent || '');
+    let style = null;
+    const inlineStyle = pm.getElementsByTagName('Style')[0];
+    if (inlineStyle) {
+      style = parseKmlStyleElement(inlineStyle);
+    } else {
+      let styleUrl = pm.getElementsByTagName('styleUrl')[0]?.textContent?.trim();
+      if (styleUrl) {
+        if (styleMaps[styleUrl]) styleUrl = styleMaps[styleUrl];
+        if (styles[styleUrl]) style = styles[styleUrl];
+      }
+    }
+
+    // 1. PUNTOS
+    const pointEls = pm.getElementsByTagName('Point');
+    for (let pi = 0; pi < pointEls.length; pi++) {
+      const coords = parseCoordinatesString(pointEls[pi].getElementsByTagName('coordinates')[0]?.textContent || '');
       if (coords.length > 0) {
-        const marker = L.circleMarker(coords[0], {
-          radius: 7,
-          fillColor: '#3b82f6',
+        const pt = coords[0];
+        const utm = latLngToUtm(pt[0], pt[1], 18);
+        const ptColor = (style && style.iconColor && style.iconColor.hex !== '#ffffff') ? style.iconColor.hex : DISTINCT_POINT_COLORS[countPoints % DISTINCT_POINT_COLORS.length];
+
+        const marker = L.circleMarker(pt, {
+          radius: 7.5,
+          fillColor: ptColor,
           color: '#ffffff',
           weight: 2,
-          fillOpacity: 0.85
+          opacity: 1,
+          fillOpacity: 0.95
         }).addTo(kmlGroup);
 
-        marker.bindPopup(`<strong>📍 ${name}</strong><br><small>${desc}</small>`);
-        bounds.extend(coords[0]);
+        const popupHtml = buildFeaturePopupHtml('point', name, pm, {
+          utm, lat: pt[0], lon: pt[1]
+        }, ptColor);
+
+        marker.bindPopup(popupHtml, { maxWidth: 320 });
+        bounds.extend(pt);
         countFeatures++;
+        countPoints++;
+
+        kmlFeaturesRegistry.push({
+          type: 'point',
+          name: name,
+          color: ptColor,
+          layer: marker,
+          detail: `X: ${utm.easting.toFixed(0)} Y: ${utm.northing.toFixed(0)}`
+        });
       }
     }
 
-    // 2. Líneas (Canales, laterales, ríos)
-    const lineString = pm.getElementsByTagName('LineString')[0];
-    if (lineString) {
-      const coords = parseCoordinatesString(lineString.getElementsByTagName('coordinates')[0]?.textContent || '');
-      if (coords.length > 0) {
+    // 2. LÍNEAS / CANALES / TRAZOS
+    const lineEls = pm.getElementsByTagName('LineString');
+    for (let li = 0; li < lineEls.length; li++) {
+      const coords = parseCoordinatesString(lineEls[li].getElementsByTagName('coordinates')[0]?.textContent || '');
+      if (coords.length > 1) {
+        let lenMeters = 0;
+        for (let c = 0; c < coords.length - 1; c++) {
+          lenMeters += L.latLng(coords[c][0], coords[c][1]).distanceTo(L.latLng(coords[c+1][0], coords[c+1][1]));
+        }
+        const lengthStr = lenMeters >= 1000 ? (lenMeters / 1000).toFixed(2) + ' km' : Math.round(lenMeters) + ' m';
+
+        let lineColor = DISTINCT_LINE_COLORS[countLines % DISTINCT_LINE_COLORS.length];
+        let lineWidth = 4;
+        let lineOpacity = 0.95;
+
+        if (style && style.lineColor && style.lineColor.hex !== '#ffffff' && style.lineColor.hex !== '#000000') {
+          lineColor = style.lineColor.hex;
+          lineOpacity = style.lineColor.opacity || 0.95;
+        }
+        if (style && style.lineWidth) lineWidth = Math.max(2, Math.min(8, style.lineWidth));
+
         const polyline = L.polyline(coords, {
-          color: '#06b6d4',
-          weight: 4,
-          opacity: 0.9
+          color: lineColor,
+          weight: lineWidth,
+          opacity: lineOpacity
         }).addTo(kmlGroup);
 
-        polyline.bindPopup(`<strong>🌊 Canal / Trazo: ${name}</strong><br><small>${desc}</small>`);
-        coords.forEach(pt => bounds.extend(pt));
+        const midPt = coords[Math.floor(coords.length / 2)];
+        const utmMid = latLngToUtm(midPt[0], midPt[1], 18);
+
+        const popupHtml = buildFeaturePopupHtml('line', name, pm, {
+          lengthStr, vertices: coords.length, utm: utmMid, lat: midPt[0], lon: midPt[1]
+        }, lineColor);
+
+        polyline.bindPopup(popupHtml, { maxWidth: 320 });
+        coords.forEach(c => bounds.extend(c));
         countFeatures++;
+        countLines++;
+
+        kmlFeaturesRegistry.push({
+          type: 'line',
+          name: name,
+          color: lineColor,
+          layer: polyline,
+          detail: lengthStr
+        });
       }
     }
 
-    // 3. Polígonos (Sectores, predios, comisiones)
-    const polygon = pm.getElementsByTagName('Polygon')[0];
-    if (polygon) {
-      const coords = parseCoordinatesString(polygon.getElementsByTagName('coordinates')[0]?.textContent || '');
-      if (coords.length > 0) {
-        const poly = L.polygon(coords, {
-          color: '#10b981',
-          fillColor: '#10b981',
-          fillOpacity: 0.35,
-          weight: 2
+    // 3. POLÍGONOS / SECTORES
+    const polyEls = pm.getElementsByTagName('Polygon');
+    for (let pyi = 0; pyi < polyEls.length; pyi++) {
+      const coords = parseCoordinatesString(polyEls[pyi].getElementsByTagName('coordinates')[0]?.textContent || '');
+      if (coords.length > 2) {
+        let polyColor = DISTINCT_LINE_COLORS[countPolys % DISTINCT_LINE_COLORS.length];
+        let polyFillOpacity = 0.35;
+
+        if (style && style.polyColor) {
+          polyColor = style.polyColor.hex;
+          polyFillOpacity = style.polyColor.opacity || 0.35;
+        } else if (style && style.lineColor) {
+          polyColor = style.lineColor.hex;
+        }
+
+        const polygon = L.polygon(coords, {
+          color: polyColor,
+          fillColor: polyColor,
+          fillOpacity: polyFillOpacity,
+          weight: 2.5
         }).addTo(kmlGroup);
 
-        poly.bindPopup(`<strong>🏞️ Sector / Polígono: ${name}</strong><br><small>${desc}</small>`);
-        coords.forEach(pt => bounds.extend(pt));
+        const midPt = coords[0];
+        const popupHtml = buildFeaturePopupHtml('poly', name, pm, {
+          vertices: coords.length, lat: midPt[0], lon: midPt[1]
+        }, polyColor);
+
+        polygon.bindPopup(popupHtml, { maxWidth: 320 });
+        coords.forEach(c => bounds.extend(c));
         countFeatures++;
+        countPolys++;
+
+        kmlFeaturesRegistry.push({
+          type: 'poly',
+          name: name,
+          color: polyColor,
+          layer: polygon,
+          detail: `${coords.length} vértices`
+        });
       }
     }
   }
@@ -1099,13 +1497,38 @@ function renderizarKmlEnMapa(kmlText, fileName) {
   if (countFeatures > 0) {
     map.fitBounds(bounds, { padding: [40, 40] });
 
+    const previewList = kmlFeaturesRegistry.slice(0, 30);
+    let featuresListHtml = previewList.map((f, idx) => `
+      <div class="kml-feature-item" onclick="enfocarFeatureKml(${idx})" title="Hacer clic para enfocar en el mapa">
+        <div class="kml-color-pill" style="background:${f.color}"></div>
+        <div class="kml-feature-name">${f.type === 'line' ? '🌊 ' : f.type === 'point' ? '📍 ' : '🏞️ '}${f.name}</div>
+        <div class="kml-feature-sub">${f.detail}</div>
+      </div>
+    `).join('');
+
+    if (kmlFeaturesRegistry.length > 30) {
+      featuresListHtml += `<div style="font-size:10.5px;color:#64748b;text-align:center;padding:4px">... y ${kmlFeaturesRegistry.length - 30} elementos más en el mapa.</div>`;
+    }
+
     document.getElementById('kmlLayersList').innerHTML = `
-      <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:10px;font-size:12px;color:#166534">
-        <strong>✅ Capa cargada con éxito</strong><br>
-        Archivo: <em>${fileName}</em><br>
-        Elementos dibujados: <strong>${countFeatures}</strong>
-        <div style="margin-top:8px">
-          <button class="geo-btn" onclick="kmlGroup.clearLayers();document.getElementById('kmlLayersList').innerHTML=''" style="color:#ef4444;font-size:11px">
+      <div class="kml-summary-box">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <strong style="color:#0f172a;font-size:12.5px">📁 ${fileName}</strong>
+          <span style="font-size:11px;font-weight:700;color:#16a34a">✅ Cargado</span>
+        </div>
+        <div class="kml-stats-row">
+          ${countLines > 0 ? `<span class="kml-stat-pill">🌊 ${countLines} Líneas / Canales</span>` : ''}
+          ${countPoints > 0 ? `<span class="kml-stat-pill">📍 ${countPoints} Puntos</span>` : ''}
+          ${countPolys > 0 ? `<span class="kml-stat-pill">🏞️ ${countPolys} Sectores</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:#475569;margin-bottom:4px;font-weight:600">
+          Haz clic en un elemento para ver su información en el mapa:
+        </div>
+        <div class="kml-feature-list">
+          ${featuresListHtml}
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="geo-btn" onclick="kmlGroup.clearLayers();kmlFeaturesRegistry=[];document.getElementById('kmlLayersList').innerHTML=''" style="color:#ef4444;font-size:11px;width:100%;justify-content:center">
             ✕ Quitar capa del mapa
           </button>
         </div>
