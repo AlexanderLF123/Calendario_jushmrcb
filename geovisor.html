@@ -841,29 +841,43 @@
     cursor: pointer;
   }
 
-  /* Etiqueta central de área sobre el polígono */
-  .poly-area-label {
-    display: inline-block;
-    width: max-content;
-    transform: translate(-50%, -50%);
+  /* Píldora compacta de área en esquina inferior derecha (sin tapar el polígono) */
+  .poly-corner-chip {
+    position: absolute;
+    bottom: 28px;
+    right: 12px;
+    z-index: 1000;
     background: rgba(6, 78, 59, 0.92);
+    backdrop-filter: blur(8px);
     color: #ffffff;
-    border: 1.5px solid #6ee7b7;
-    border-radius: 10px;
+    border: 1px solid rgba(110, 231, 183, 0.7);
+    border-radius: 20px;
     padding: 5px 12px;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    text-align: center;
-    pointer-events: auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
     cursor: pointer;
+    pointer-events: auto;
+    font-variant-numeric: tabular-nums;
   }
-  .poly-area-label small {
-    display: block;
-    font-size: 9.5px;
+  .poly-corner-chip.visible {
+    display: inline-flex;
+  }
+  .poly-corner-chip small {
+    font-size: 10.5px;
     font-weight: 600;
     color: #a7f3d0;
+  }
+  @media (max-width: 600px) {
+    .poly-corner-chip {
+      bottom: 36px;
+      right: 8px;
+      font-size: 10.5px;
+      padding: 4px 10px;
+    }
   }
 
   /* Evitar que el control de zoom de Leaflet choque con la barra superior */
@@ -1022,6 +1036,11 @@
 <div class="geo-coords-bar">
   <div>UTM 18S: <strong>X:</strong> <span id="lblUtmX">—</span> <strong>Y:</strong> <span id="lblUtmY">—</span></div>
   <div>GEO: <strong>Lat:</strong> <span id="lblLat">—</span> <strong>Lon:</strong> <span id="lblLon">—</span></div>
+</div>
+
+<!-- PÍLDORA COMPACTA DE ÁREA EN ESQUINA (NO TAPA EL POLÍGONO) -->
+<div class="poly-corner-chip" id="polyCornerChip" onclick="abrirDetallePoligonoActivo()" title="Clic para centrar el polígono y ver sus detalles">
+  <span id="polyCornerChipText">📐 —</span>
 </div>
 
 <!-- PANEL LATERAL (DRAWER) -->
@@ -1548,6 +1567,7 @@ function renderizarPoligonoPuntosGuardados() {
       toggleBtn.style.borderColor = '#6ee7b7';
       toggleBtn.style.color = '#065f46';
     }
+    actualizarChipAreaEsquina();
     return;
   }
 
@@ -1580,17 +1600,13 @@ function renderizarPoligonoPuntosGuardados() {
     </div>
   `;
   savedPolygonLayer.bindPopup(popupHtml, { maxWidth: 320 });
-
-  if (centroid) {
-    const labelIcon = L.divIcon({
-      className: 'poly-vertex-icon',
-      html: `<div class="poly-area-label">${formatAreaM2(areaM2)}<small>${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small></div>`,
-      iconSize: [0, 0],
-      iconAnchor: [0, 0]
-    });
-    const labelMarker = L.marker(centroid, { icon: labelIcon, interactive: true }).addTo(savedPolygonGroup);
-    labelMarker.on('click', () => savedPolygonLayer && savedPolygonLayer.openPopup(centroid));
-  }
+  savedPolygonLayer.bindTooltip(`📐 ${formatAreaM2(areaM2)} (${formatAreaHa(areaM2)})`, {
+    sticky: true,
+    direction: 'top',
+    offset: [0, -10],
+    opacity: 0.92
+  });
+  actualizarChipAreaEsquina();
 
   if (infoBox) {
     infoBox.style.display = 'block';
@@ -1657,6 +1673,48 @@ function copiarResumenPoligono(areaM2, perimM, count) {
 let polyDrawMode = false;
 let polyIsClosed = false;
 let polyVertices = []; // [{ lat, lon, east, north, zone }]
+let polyDrawnLayer = null;
+
+function actualizarChipAreaEsquina() {
+  const chip = document.getElementById('polyCornerChip');
+  const txt = document.getElementById('polyCornerChipText');
+  if (!chip || !txt) return;
+
+  // Si la barra flotante de dibujo está visible, esa ya muestra las métricas
+  if (polyDrawMode) {
+    chip.classList.remove('visible');
+    return;
+  }
+
+  if (polyIsClosed && polyVertices.length >= 3) {
+    const coords = polyVertices.map(v => [v.lat, v.lon]);
+    const areaM2 = calculateGeodeticPolygonArea(coords);
+    const perimM = calculatePolygonPerimeter(coords, true);
+    txt.innerHTML = `📐 ${formatAreaM2(areaM2)} <small>· ${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small>`;
+    chip.classList.add('visible');
+    return;
+  }
+
+  if (savedPolygonClosed && savedPoints.length >= 3) {
+    const coords = savedPoints.map(pt => [pt.lat, pt.lon]);
+    const areaM2 = calculateGeodeticPolygonArea(coords);
+    const perimM = calculatePolygonPerimeter(coords, true);
+    txt.innerHTML = `📐 ${formatAreaM2(areaM2)} <small>· ${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small>`;
+    chip.classList.add('visible');
+    return;
+  }
+
+  chip.classList.remove('visible');
+}
+
+function abrirDetallePoligonoActivo() {
+  if (polyIsClosed && polyDrawnLayer) {
+    map.fitBounds(polyDrawnLayer.getBounds(), { padding: [50, 50], maxZoom: 18 });
+    polyDrawnLayer.openPopup();
+  } else if (savedPolygonClosed && savedPolygonLayer) {
+    centrarPoligonoGuardado();
+  }
+}
 
 function toggleModoPoligono() {
   if (polyDrawMode) {
@@ -1673,6 +1731,7 @@ function toggleModoPoligono() {
     map.getContainer().style.cursor = 'crosshair';
   }
   actualizarUiPoligonoDibujo();
+  actualizarChipAreaEsquina();
 }
 
 function cerrarHerramientaPoligono() {
@@ -1682,6 +1741,7 @@ function cerrarHerramientaPoligono() {
   if (btn) btn.classList.remove('poly-active');
   const tb = document.getElementById('polyToolbar');
   if (tb) tb.classList.remove('visible');
+  actualizarChipAreaEsquina();
 }
 
 function agregarVerticePoligono(lat, lon) {
@@ -1727,11 +1787,13 @@ function deshacerVerticePoligono() {
 function limpiarPoligonoDibujo() {
   polyVertices = [];
   polyIsClosed = false;
+  polyDrawnLayer = null;
   polyDrawGroup.clearLayers();
   if (polyDrawMode) {
     map.getContainer().style.cursor = 'crosshair';
   }
   actualizarUiPoligonoDibujo();
+  actualizarChipAreaEsquina();
 }
 
 function cargarPuntosGuardadosEnPoligono() {
@@ -1793,8 +1855,10 @@ function copiarInfoPoligonoDibujo() {
 
 function renderizarPoligonoDibujo() {
   polyDrawGroup.clearLayers();
+  polyDrawnLayer = null;
   if (polyVertices.length === 0) {
     actualizarUiPoligonoDibujo();
+    actualizarChipAreaEsquina();
     return;
   }
 
@@ -1810,6 +1874,7 @@ function renderizarPoligonoDibujo() {
       fillOpacity: 0.30,
       weight: 3
     }).addTo(polyDrawGroup);
+    polyDrawnLayer = poly;
 
     const centroid = getPolygonCentroid(coords);
     const centUtm = centroid ? latLngToUtm(centroid[0], centroid[1], 18) : null;
@@ -1829,17 +1894,12 @@ function renderizarPoligonoDibujo() {
       </div>
     `;
     poly.bindPopup(popupHtml, { maxWidth: 320 });
-
-    if (centroid) {
-      const labelIcon = L.divIcon({
-        className: 'poly-vertex-icon',
-        html: `<div class="poly-area-label">${formatAreaM2(areaM2)}<small>${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small></div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
-      });
-      const labelMarker = L.marker(centroid, { icon: labelIcon, interactive: true }).addTo(polyDrawGroup);
-      labelMarker.on('click', () => poly.openPopup(centroid));
-    }
+    poly.bindTooltip(`📐 ${formatAreaM2(areaM2)} (${formatAreaHa(areaM2)})`, {
+      sticky: true,
+      direction: 'top',
+      offset: [0, -10],
+      opacity: 0.92
+    });
   } else if (coords.length >= 2) {
     // Vista previa mientras dibuja
     if (coords.length >= 3) {
@@ -1895,6 +1955,7 @@ function renderizarPoligonoDibujo() {
   });
 
   actualizarUiPoligonoDibujo();
+  actualizarChipAreaEsquina();
 }
 
 function actualizarUiPoligonoDibujo() {
@@ -3137,6 +3198,10 @@ const polyToolbarEl = document.getElementById('polyToolbar');
 if (polyToolbarEl && L.DomEvent) {
   L.DomEvent.disableClickPropagation(polyToolbarEl);
   L.DomEvent.disableScrollPropagation(polyToolbarEl);
+}
+const polyCornerChipEl = document.getElementById('polyCornerChip');
+if (polyCornerChipEl && L.DomEvent) {
+  L.DomEvent.disableClickPropagation(polyCornerChipEl);
 }
 
 // Atajos de teclado para modo polígono (Escape cierra, Ctrl+Z deshace último vértice)
