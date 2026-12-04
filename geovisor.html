@@ -673,6 +673,225 @@
     100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
   }
 
+  /* ==============================================================
+     HERRAMIENTA DE POLÍGONO Y MEDICIÓN DE ÁREA (m²)
+     ============================================================== */
+  .geo-btn.poly-active {
+    background: #059669;
+    color: #ffffff;
+    border-color: #047857;
+    box-shadow: 0 2px 10px rgba(5, 150, 105, 0.45);
+  }
+  .geo-btn.poly-active:hover {
+    background: #047857;
+    color: #ffffff;
+  }
+
+  .poly-toolbar {
+    position: fixed;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1005;
+    width: min(460px, calc(100vw - 20px));
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(5, 150, 105, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28);
+    padding: 10px 12px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .poly-toolbar.visible {
+    display: flex;
+  }
+  .poly-toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .poly-toolbar-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .poly-status-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .poly-status-pill.drawing {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .poly-hint-text {
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.35;
+  }
+  .poly-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .poly-metric-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .poly-metric-box.primary {
+    background: #ecfdf5;
+    border-color: #34d399;
+  }
+  .poly-metric-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #047857;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .poly-metric-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .poly-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .poly-act-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .poly-act-btn:hover:not(:disabled) {
+    background: #e2e8f0;
+  }
+  .poly-act-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .poly-act-btn.confirm {
+    background: #059669;
+    border-color: #047857;
+    color: #ffffff;
+  }
+  .poly-act-btn.confirm:hover:not(:disabled) {
+    background: #047857;
+  }
+  .poly-act-btn.danger {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  .poly-act-btn.danger:hover:not(:disabled) {
+    background: #fee2e2;
+  }
+
+  /* Vértices numerados arrastrables del polígono */
+  .poly-vertex-icon {
+    background: transparent !important;
+    border: none !important;
+  }
+  .poly-vertex-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #059669;
+    color: #ffffff;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .poly-vertex-badge:hover {
+    transform: scale(1.18);
+  }
+  .poly-vertex-badge.first-closable {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+
+  /* Etiqueta central de área sobre el polígono */
+  .poly-area-label {
+    background: rgba(6, 78, 59, 0.92);
+    color: #ffffff;
+    border: 1.5px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .poly-area-label small {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #a7f3d0;
+  }
+
+  /* Tarjeta de área de puntos guardados en la pestaña Guardar KML */
+  .saved-poly-card {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .saved-poly-card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .saved-poly-stat {
+    font-size: 11.5px;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+  .saved-poly-stat strong {
+    color: #064e3b;
+    font-variant-numeric: tabular-nums;
+  }
+
   @media (max-width: 600px) {
     .geo-topbar {
       top: 6px;
@@ -704,6 +923,13 @@
       width: auto;
       max-width: none;
     }
+    .poly-toolbar {
+      bottom: 36px;
+      padding: 8px 10px;
+    }
+    .poly-metric-val {
+      font-size: 11.5px;
+    }
   }
 </style>
 </head>
@@ -721,6 +947,9 @@
   </div>
 
   <div class="geo-nav-btns">
+    <button class="geo-btn" onclick="toggleModoPoligono()" id="btnModoPoligono" title="Marcar o cerrar puntos en polígono para medir área en m²">
+      📐 Polígono
+    </button>
     <button class="geo-btn" onclick="obtenerUbicacionActual()" id="btnGeoUbicacion" title="Obtener ubicación actual">
       📍 Ubicación actual
     </button>
@@ -729,6 +958,54 @@
     </button>
     <button class="geo-btn" onclick="toggleMapLayer()" id="btnLayerToggle" title="Cambiar mapa Satélite / Callejero">
       🛰️ Satélite
+    </button>
+  </div>
+</div>
+
+<!-- BARRA FLOTANTE DE POLÍGONO Y MEDICIÓN DE ÁREA (m²) -->
+<div class="poly-toolbar" id="polyToolbar">
+  <div class="poly-toolbar-head">
+    <div class="poly-toolbar-title">
+      <span>📐 Polígono y Área</span>
+      <span class="poly-status-pill drawing" id="polyStatusPill">Dibujando · 0 pts</span>
+    </div>
+    <button class="geo-drawer-close" onclick="cerrarHerramientaPoligono()" title="Salir del modo polígono" style="width:22px;height:22px;font-size:11px">✕</button>
+  </div>
+  <div class="poly-hint-text" id="polyHintText">
+    Haz clic en el mapa para marcar los vértices (mín. 3). También puedes usar tus puntos guardados.
+  </div>
+  <div class="poly-metrics-grid" id="polyMetricsGrid" style="display:none">
+    <div class="poly-metric-box primary">
+      <div class="poly-metric-label">Área (m²)</div>
+      <div class="poly-metric-val" id="polyAreaM2">—</div>
+    </div>
+    <div class="poly-metric-box">
+      <div class="poly-metric-label">Hectáreas</div>
+      <div class="poly-metric-val" id="polyAreaHa">—</div>
+    </div>
+    <div class="poly-metric-box">
+      <div class="poly-metric-label">Perímetro</div>
+      <div class="poly-metric-val" id="polyPerimeter">—</div>
+    </div>
+  </div>
+  <div class="poly-actions-row">
+    <button class="poly-act-btn confirm" id="btnCerrarPoligono" onclick="toggleCerrarPoligonoDibujo()" disabled>
+      ✅ Cerrar Polígono
+    </button>
+    <button class="poly-act-btn" id="btnDeshacerVertice" onclick="deshacerVerticePoligono()" disabled title="Quitar el último vértice">
+      ↩️ Deshacer
+    </button>
+    <button class="poly-act-btn" id="btnUsarGuardados" onclick="cargarPuntosGuardadosEnPoligono()" title="Formar polígono con los puntos guardados en la lista">
+      📍 Usar puntos
+    </button>
+    <button class="poly-act-btn" id="btnGuardarPoligonoLista" onclick="guardarPoligonoEnLista()" style="display:none" title="Guardar vértices en lista para exportar a KML">
+      💾 Guardar
+    </button>
+    <button class="poly-act-btn" id="btnCopiarPoligono" onclick="copiarInfoPoligonoDibujo()" style="display:none" title="Copiar área y perímetro al portapapeles">
+      📋 Copiar
+    </button>
+    <button class="poly-act-btn danger" id="btnLimpiarPoligono" onclick="limpiarPoligonoDibujo()" disabled title="Borrar el polígono">
+      🗑️ Limpiar
     </button>
   </div>
 </div>
@@ -821,9 +1098,17 @@
 
     <!-- SECCIÓN 3: EXPORTAR A KML -->
     <div class="geo-section" id="sec-export">
-      <div id="pointsListContainer" style="max-height:220px;overflow-y:auto;margin-bottom:14px">
+      <div id="pointsListContainer" style="max-height:220px;overflow-y:auto;margin-bottom:12px">
         <!-- Puntos guardados -->
       </div>
+
+      <div id="savedPolygonInfo" style="display:none">
+        <!-- Área y perímetro cuando los puntos están cerrados en polígono -->
+      </div>
+
+      <button class="geo-btn" onclick="toggleCerrarPuntosGuardados()" id="btnToggleSavedPolygon" style="width:100%;justify-content:center;margin-bottom:8px;background:#ecfdf5;border-color:#6ee7b7;color:#065f46">
+        📐 Cerrar puntos en Polígono (m²)
+      </button>
 
       <button class="btn-submit" onclick="descargarKml()" id="btnDescargarKml">
         💾 Descargar Archivo KML (.kml)
@@ -971,9 +1256,99 @@ function centrarValleRimac() {
   map.setView(RIMAC_CENTER, 12);
 }
 
-// Grupo de capas para puntos ingresados y KML cargados
+// Grupo de capas para puntos ingresados, polígonos y KML cargados
 const puntosGroup = L.layerGroup().addTo(map);
+const savedPolygonGroup = L.layerGroup().addTo(map);
+const polyDrawGroup = L.layerGroup().addTo(map);
 const kmlGroup = L.layerGroup().addTo(map);
+
+// ==============================================================
+// 2.5. CÁLCULO GEODÉSICO DE ÁREA (m² / ha) Y PERÍMETRO (WGS84)
+// ==============================================================
+function calculateGeodeticPolygonArea(coords) {
+  if (!coords || coords.length < 3) return 0;
+  const a = 6378137.0;
+  const f = 1 / 298.257223563;
+  const e2 = 2 * f - f * f;
+  const e = Math.sqrt(e2);
+
+  function qFunc(latRad) {
+    const sinLat = Math.sin(latRad);
+    const eSin = e * sinLat;
+    return (1 - e2) * (sinLat / (1 - eSin * eSin) - (1 / (2 * e)) * Math.log((1 - eSin) / (1 + eSin)));
+  }
+
+  const qPole = qFunc(Math.PI / 2);
+  const rAuthalicSq = (a * a * qPole) / 2;
+
+  const pts = coords.slice();
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  if (pts.length > 3 && Math.abs(first[0] - last[0]) < 1e-12 && Math.abs(first[1] - last[1]) < 1e-12) {
+    pts.pop();
+  }
+  const n = pts.length;
+  if (n < 3) return 0;
+
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const prev = pts[(i - 1 + n) % n];
+    const curr = pts[i];
+    const next = pts[(i + 1) % n];
+
+    const lonPrev = prev[1] * Math.PI / 180;
+    const lonNext = next[1] * Math.PI / 180;
+    const latCurr = curr[0] * Math.PI / 180;
+
+    let dLon = lonNext - lonPrev;
+    if (dLon > Math.PI) dLon -= 2 * Math.PI;
+    if (dLon < -Math.PI) dLon += 2 * Math.PI;
+
+    const sinBeta = qFunc(latCurr) / qPole;
+    total += dLon * sinBeta;
+  }
+
+  return Math.abs((total * rAuthalicSq) / 2);
+}
+
+function calculatePolygonPerimeter(coords, isClosed = true) {
+  if (!coords || coords.length < 2) return 0;
+  let meters = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    meters += L.latLng(coords[i][0], coords[i][1]).distanceTo(L.latLng(coords[i + 1][0], coords[i + 1][1]));
+  }
+  if (isClosed && coords.length >= 3) {
+    meters += L.latLng(coords[coords.length - 1][0], coords[coords.length - 1][1])
+      .distanceTo(L.latLng(coords[0][0], coords[0][1]));
+  }
+  return meters;
+}
+
+function formatAreaM2(areaM2) {
+  return areaM2.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+}
+
+function formatAreaHa(areaM2) {
+  return (areaM2 / 10000).toLocaleString('es-PE', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' ha';
+}
+
+function formatDistanceMeters(meters) {
+  if (meters >= 1000) {
+    return (meters / 1000).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km';
+  }
+  return meters.toLocaleString('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' m';
+}
+
+function getPolygonCentroid(coords) {
+  if (!coords || coords.length === 0) return null;
+  let latSum = 0;
+  let lonSum = 0;
+  coords.forEach(c => {
+    latSum += c[0];
+    lonSum += c[1];
+  });
+  return [latSum / coords.length, lonSum / coords.length];
+}
 
 // ==============================================================
 // 3. TRACKING DEL MOUSE Y CLIC EN EL MAPA
@@ -987,6 +1362,12 @@ map.on('mousemove', function(e) {
 });
 
 map.on('click', function(e) {
+  // Si está activo el modo dibujo de polígono (y aún no está cerrado), agregar vértice
+  if (polyDrawMode && !polyIsClosed) {
+    agregarVerticePoligono(e.latlng.lat, e.latlng.lng);
+    return;
+  }
+
   const utm = latLngToUtm(e.latlng.lat, e.latlng.lng, 18);
   
   // Actualizar formulario lateral
@@ -1021,6 +1402,8 @@ map.on('click', function(e) {
 // ==============================================================
 let currentPinMarker = null;
 let savedPoints = JSON.parse(localStorage.getItem('jush_saved_points') || '[]');
+let savedPolygonClosed = false;
+let savedPolygonLayer = null;
 
 function ubicarPuntoUTM() {
   const east = parseFloat(document.getElementById('utmEast').value);
@@ -1132,6 +1515,425 @@ function renderizarPuntosEnMapa() {
       </div>
     `);
   });
+
+  renderizarPoligonoPuntosGuardados();
+}
+
+function renderizarPoligonoPuntosGuardados() {
+  savedPolygonGroup.clearLayers();
+  savedPolygonLayer = null;
+  const infoBox = document.getElementById('savedPolygonInfo');
+  const toggleBtn = document.getElementById('btnToggleSavedPolygon');
+
+  if (savedPoints.length < 3) {
+    savedPolygonClosed = false;
+  }
+
+  if (!savedPolygonClosed || savedPoints.length < 3) {
+    if (infoBox) {
+      infoBox.style.display = 'none';
+      infoBox.innerHTML = '';
+    }
+    if (toggleBtn) {
+      toggleBtn.innerHTML = '📐 Cerrar puntos en Polígono (m²)';
+      toggleBtn.style.background = '#ecfdf5';
+      toggleBtn.style.borderColor = '#6ee7b7';
+      toggleBtn.style.color = '#065f46';
+    }
+    return;
+  }
+
+  const coords = savedPoints.map(pt => [pt.lat, pt.lon]);
+  const areaM2 = calculateGeodeticPolygonArea(coords);
+  const perimM = calculatePolygonPerimeter(coords, true);
+  const centroid = getPolygonCentroid(coords);
+  const centUtm = centroid ? latLngToUtm(centroid[0], centroid[1], 18) : null;
+
+  savedPolygonLayer = L.polygon(coords, {
+    color: '#059669',
+    fillColor: '#10b981',
+    fillOpacity: 0.28,
+    weight: 3
+  }).addTo(savedPolygonGroup);
+
+  const popupHtml = `
+    <div class="geo-popup-box">
+      <div class="geo-popup-title">📐 Polígono de Puntos Guardados</div>
+      <div class="geo-popup-row"><span>Área:</span> <strong style="color:#059669;font-size:13px">${formatAreaM2(areaM2)}</strong></div>
+      <div class="geo-popup-row"><span>Hectáreas:</span> <strong>${formatAreaHa(areaM2)}</strong></div>
+      <div class="geo-popup-row"><span>Perímetro:</span> <strong>${formatDistanceMeters(perimM)}</strong></div>
+      <div class="geo-popup-row"><span>Vértices:</span> <strong>${savedPoints.length} puntos</strong></div>
+      ${centUtm ? `<div class="geo-popup-row"><span>Centroide UTM:</span> <strong>X:${centUtm.easting.toFixed(1)} Y:${centUtm.northing.toFixed(1)}</strong></div>` : ''}
+      <div class="geo-popup-actions">
+        <button class="geo-popup-btn" onclick="copiarResumenPoligono(${areaM2}, ${perimM}, ${savedPoints.length})">📋 Copiar área</button>
+        <button class="geo-popup-btn" onclick="toggleCerrarPuntosGuardados()" style="color:#dc2626">🔓 Abrir</button>
+      </div>
+    </div>
+  `;
+  savedPolygonLayer.bindPopup(popupHtml, { maxWidth: 320 });
+
+  if (centroid) {
+    const labelIcon = L.divIcon({
+      className: 'poly-vertex-icon',
+      html: `<div class="poly-area-label">${formatAreaM2(areaM2)}<small>${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small></div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
+    });
+    const labelMarker = L.marker(centroid, { icon: labelIcon, interactive: true }).addTo(savedPolygonGroup);
+    labelMarker.on('click', () => savedPolygonLayer && savedPolygonLayer.openPopup(centroid));
+  }
+
+  if (infoBox) {
+    infoBox.style.display = 'block';
+    infoBox.innerHTML = `
+      <div class="saved-poly-card">
+        <div class="saved-poly-card-title">
+          <span>📐 Polígono Cerrado (${savedPoints.length} pts)</span>
+          <span style="font-size:10px;background:#d1fae5;padding:2px 6px;border-radius:10px">WGS84</span>
+        </div>
+        <div class="saved-poly-stat"><span>Área (m²):</span> <strong style="font-size:13px">${formatAreaM2(areaM2)}</strong></div>
+        <div class="saved-poly-stat"><span>Hectáreas:</span> <strong>${formatAreaHa(areaM2)}</strong></div>
+        <div class="saved-poly-stat"><span>Perímetro:</span> <strong>${formatDistanceMeters(perimM)}</strong></div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="poly-act-btn" onclick="centrarPoligonoGuardado()" style="flex:1;justify-content:center">🔍 Centrar</button>
+          <button class="poly-act-btn" onclick="copiarResumenPoligono(${areaM2}, ${perimM}, ${savedPoints.length})" style="flex:1;justify-content:center">📋 Copiar</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (toggleBtn) {
+    toggleBtn.innerHTML = '🔓 Quitar cierre de Polígono';
+    toggleBtn.style.background = '#fef2f2';
+    toggleBtn.style.borderColor = '#fecaca';
+    toggleBtn.style.color = '#dc2626';
+  }
+}
+
+function toggleCerrarPuntosGuardados() {
+  if (!savedPolygonClosed && savedPoints.length < 3) {
+    alert('⚠️ Necesitas al menos 3 puntos guardados para cerrar un polígono y calcular su área en m².');
+    return;
+  }
+  savedPolygonClosed = !savedPolygonClosed;
+  renderizarPoligonoPuntosGuardados();
+  if (savedPolygonClosed && savedPolygonLayer) {
+    map.fitBounds(savedPolygonLayer.getBounds(), { padding: [50, 50], maxZoom: 18 });
+  }
+}
+
+function centrarPoligonoGuardado() {
+  if (savedPolygonLayer) {
+    map.fitBounds(savedPolygonLayer.getBounds(), { padding: [50, 50], maxZoom: 18 });
+    savedPolygonLayer.openPopup();
+  }
+}
+
+function copiarResumenPoligono(areaM2, perimM, count) {
+  const txt = `Polígono GEO_UBI JUSHMRCB\nÁrea: ${formatAreaM2(areaM2)}\nHectáreas: ${formatAreaHa(areaM2)}\nPerímetro: ${formatDistanceMeters(perimM)}\nVértices: ${count}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      alert('✅ Información del polígono copiada al portapapeles:\n\n' + txt);
+    }).catch(() => {
+      prompt('Copia la información del polígono:', txt);
+    });
+  } else {
+    prompt('Copia la información del polígono:', txt);
+  }
+}
+
+// ==============================================================
+// 4.5. HERRAMIENTA INTERACTIVA DE POLÍGONO Y ÁREA EN EL MAPA
+// ==============================================================
+let polyDrawMode = false;
+let polyIsClosed = false;
+let polyVertices = []; // [{ lat, lon, east, north, zone }]
+
+function toggleModoPoligono() {
+  if (polyDrawMode) {
+    cerrarHerramientaPoligono();
+    return;
+  }
+  polyDrawMode = true;
+  map.closePopup();
+  const btn = document.getElementById('btnModoPoligono');
+  if (btn) btn.classList.add('poly-active');
+  const tb = document.getElementById('polyToolbar');
+  if (tb) tb.classList.add('visible');
+  if (!polyIsClosed) {
+    map.getContainer().style.cursor = 'crosshair';
+  }
+  actualizarUiPoligonoDibujo();
+}
+
+function cerrarHerramientaPoligono() {
+  polyDrawMode = false;
+  map.getContainer().style.cursor = '';
+  const btn = document.getElementById('btnModoPoligono');
+  if (btn) btn.classList.remove('poly-active');
+  const tb = document.getElementById('polyToolbar');
+  if (tb) tb.classList.remove('visible');
+}
+
+function agregarVerticePoligono(lat, lon) {
+  const utm = latLngToUtm(lat, lon, 18);
+  polyVertices.push({
+    lat,
+    lon,
+    east: utm.easting,
+    north: utm.northing,
+    zone: utm.zone
+  });
+  renderizarPoligonoDibujo();
+}
+
+function toggleCerrarPoligonoDibujo() {
+  if (polyVertices.length < 3) {
+    alert('⚠️ Marca al menos 3 puntos en el mapa para cerrar el polígono.');
+    return;
+  }
+  polyIsClosed = !polyIsClosed;
+  map.getContainer().style.cursor = (polyDrawMode && !polyIsClosed) ? 'crosshair' : '';
+  renderizarPoligonoDibujo();
+
+  if (polyIsClosed) {
+    const coords = polyVertices.map(v => [v.lat, v.lon]);
+    const bounds = L.latLngBounds(coords);
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [60, 60], maxZoom: 18 });
+    }
+  }
+}
+
+function deshacerVerticePoligono() {
+  if (polyVertices.length === 0) return;
+  polyVertices.pop();
+  if (polyVertices.length < 3) {
+    polyIsClosed = false;
+    if (polyDrawMode) map.getContainer().style.cursor = 'crosshair';
+  }
+  renderizarPoligonoDibujo();
+}
+
+function limpiarPoligonoDibujo() {
+  polyVertices = [];
+  polyIsClosed = false;
+  polyDrawGroup.clearLayers();
+  if (polyDrawMode) {
+    map.getContainer().style.cursor = 'crosshair';
+  }
+  actualizarUiPoligonoDibujo();
+}
+
+function cargarPuntosGuardadosEnPoligono() {
+  if (savedPoints.length < 3) {
+    alert('⚠️ Necesitas al menos 3 puntos guardados en la pestaña "Guardar KML" para cerrar un polígono.');
+    return;
+  }
+  polyVertices = savedPoints.map(pt => ({
+    lat: pt.lat,
+    lon: pt.lon,
+    east: pt.east,
+    north: pt.north,
+    zone: pt.zone || 18
+  }));
+  polyIsClosed = true;
+  map.getContainer().style.cursor = '';
+  renderizarPoligonoDibujo();
+  const bounds = L.latLngBounds(polyVertices.map(v => [v.lat, v.lon]));
+  if (bounds.isValid()) {
+    map.fitBounds(bounds, { padding: [60, 60], maxZoom: 18 });
+  }
+}
+
+function guardarPoligonoEnLista() {
+  if (polyVertices.length < 3) return;
+  if (savedPoints.length > 0 && !confirm('Esto reemplazará los puntos actuales en "Guardar KML" por los vértices de este polígono. ¿Continuar?')) {
+    return;
+  }
+  savedPoints = polyVertices.map((v, i) => ({
+    name: `Vértice_${i + 1}`,
+    east: Number(v.east.toFixed(1)),
+    north: Number(v.north.toFixed(1)),
+    zone: v.zone || 18,
+    lat: v.lat,
+    lon: v.lon
+  }));
+  localStorage.setItem('jush_saved_points', JSON.stringify(savedPoints));
+  savedPolygonClosed = true;
+  limpiarPoligonoDibujo();
+  cerrarHerramientaPoligono();
+  renderizarPuntosEnMapa();
+  renderizarListaPuntos();
+  const d = document.getElementById('geoDrawer');
+  if (d && d.classList.contains('hidden')) toggleDrawer();
+  switchSection('export');
+}
+
+function copiarInfoPoligonoDibujo() {
+  if (polyVertices.length < 3) return;
+  const coords = polyVertices.map(v => [v.lat, v.lon]);
+  const areaM2 = calculateGeodeticPolygonArea(coords);
+  const perimM = calculatePolygonPerimeter(coords, true);
+  copiarResumenPoligono(areaM2, perimM, polyVertices.length);
+}
+
+function renderizarPoligonoDibujo() {
+  polyDrawGroup.clearLayers();
+  if (polyVertices.length === 0) {
+    actualizarUiPoligonoDibujo();
+    return;
+  }
+
+  const coords = polyVertices.map(v => [v.lat, v.lon]);
+  const areaM2 = coords.length >= 3 ? calculateGeodeticPolygonArea(coords) : 0;
+  const perimM = calculatePolygonPerimeter(coords, polyIsClosed || coords.length >= 3);
+
+  // Dibujar línea abierta o polígono cerrado
+  if (polyIsClosed && coords.length >= 3) {
+    const poly = L.polygon(coords, {
+      color: '#059669',
+      fillColor: '#10b981',
+      fillOpacity: 0.30,
+      weight: 3
+    }).addTo(polyDrawGroup);
+
+    const centroid = getPolygonCentroid(coords);
+    const centUtm = centroid ? latLngToUtm(centroid[0], centroid[1], 18) : null;
+
+    const popupHtml = `
+      <div class="geo-popup-box">
+        <div class="geo-popup-title">📐 Polígono Medido</div>
+        <div class="geo-popup-row"><span>Área (m²):</span> <strong style="color:#059669;font-size:13px">${formatAreaM2(areaM2)}</strong></div>
+        <div class="geo-popup-row"><span>Hectáreas:</span> <strong>${formatAreaHa(areaM2)}</strong></div>
+        <div class="geo-popup-row"><span>Perímetro:</span> <strong>${formatDistanceMeters(perimM)}</strong></div>
+        <div class="geo-popup-row"><span>Vértices:</span> <strong>${polyVertices.length} puntos</strong></div>
+        ${centUtm ? `<div class="geo-popup-row"><span>Centroide UTM:</span> <strong>X:${centUtm.easting.toFixed(1)} Y:${centUtm.northing.toFixed(1)}</strong></div>` : ''}
+        <div class="geo-popup-actions">
+          <button class="geo-popup-btn" onclick="copiarInfoPoligonoDibujo()">📋 Copiar</button>
+          <button class="geo-popup-btn" onclick="guardarPoligonoEnLista()">💾 Guardar KML</button>
+        </div>
+      </div>
+    `;
+    poly.bindPopup(popupHtml, { maxWidth: 320 });
+
+    if (centroid) {
+      const labelIcon = L.divIcon({
+        className: 'poly-vertex-icon',
+        html: `<div class="poly-area-label">${formatAreaM2(areaM2)}<small>${formatAreaHa(areaM2)} · P: ${formatDistanceMeters(perimM)}</small></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+      const labelMarker = L.marker(centroid, { icon: labelIcon, interactive: true }).addTo(polyDrawGroup);
+      labelMarker.on('click', () => poly.openPopup(centroid));
+    }
+  } else if (coords.length >= 2) {
+    // Vista previa mientras dibuja
+    if (coords.length >= 3) {
+      L.polygon(coords, {
+        color: '#10b981',
+        fillColor: '#34d399',
+        fillOpacity: 0.16,
+        weight: 2,
+        dashArray: '6, 6'
+      }).addTo(polyDrawGroup);
+    }
+    L.polyline(coords, {
+      color: '#059669',
+      weight: 3
+    }).addTo(polyDrawGroup);
+  }
+
+  // Dibujar vértices numerados y arrastrables
+  polyVertices.forEach((v, idx) => {
+    const isFirstClosable = idx === 0 && !polyIsClosed && polyVertices.length >= 3;
+    const badgeClass = isFirstClosable ? 'poly-vertex-badge first-closable' : 'poly-vertex-badge';
+    const vIcon = L.divIcon({
+      className: 'poly-vertex-icon',
+      html: `<div class="${badgeClass}" title="${isFirstClosable ? 'Clic para cerrar el polígono' : 'Arrastra para ajustar vértice ' + (idx + 1)}">${idx + 1}</div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    });
+
+    const marker = L.marker([v.lat, v.lon], {
+      icon: vIcon,
+      draggable: true
+    }).addTo(polyDrawGroup);
+
+    marker.on('click', (ev) => {
+      L.DomEvent.stopPropagation(ev);
+      if (idx === 0 && !polyIsClosed && polyVertices.length >= 3) {
+        toggleCerrarPoligonoDibujo();
+      }
+    });
+
+    marker.on('dragend', (ev) => {
+      const pos = ev.target.getLatLng();
+      const utm = latLngToUtm(pos.lat, pos.lng, 18);
+      polyVertices[idx] = {
+        lat: pos.lat,
+        lon: pos.lng,
+        east: utm.easting,
+        north: utm.northing,
+        zone: utm.zone
+      };
+      renderizarPoligonoDibujo();
+    });
+  });
+
+  actualizarUiPoligonoDibujo();
+}
+
+function actualizarUiPoligonoDibujo() {
+  const count = polyVertices.length;
+  const statusPill = document.getElementById('polyStatusPill');
+  const hintText = document.getElementById('polyHintText');
+  const metricsGrid = document.getElementById('polyMetricsGrid');
+  const areaM2El = document.getElementById('polyAreaM2');
+  const areaHaEl = document.getElementById('polyAreaHa');
+  const perimEl = document.getElementById('polyPerimeter');
+  const btnCerrar = document.getElementById('btnCerrarPoligono');
+  const btnDeshacer = document.getElementById('btnDeshacerVertice');
+  const btnLimpiar = document.getElementById('btnLimpiarPoligono');
+  const btnGuardar = document.getElementById('btnGuardarPoligonoLista');
+  const btnCopiar = document.getElementById('btnCopiarPoligono');
+
+  if (!statusPill) return;
+
+  if (polyIsClosed && count >= 3) {
+    statusPill.textContent = `Cerrado · ${count} pts`;
+    statusPill.classList.remove('drawing');
+    hintText.textContent = 'Polígono cerrado. Puedes arrastrar cualquier vértice numerado para afinar el área.';
+  } else {
+    statusPill.textContent = `Dibujando · ${count} pts`;
+    statusPill.classList.add('drawing');
+    if (count < 3) {
+      hintText.textContent = `Haz clic en el mapa para marcar vértices (faltan ${3 - count} para cerrar el polígono).`;
+    } else {
+      hintText.textContent = 'Haz clic en el punto naranja (1) o pulsa "Cerrar Polígono" para finalizar el cálculo.';
+    }
+  }
+
+  if (count >= 3) {
+    const coords = polyVertices.map(v => [v.lat, v.lon]);
+    const areaM2 = calculateGeodeticPolygonArea(coords);
+    const perimM = calculatePolygonPerimeter(coords, true);
+    metricsGrid.style.display = 'grid';
+    areaM2El.textContent = formatAreaM2(areaM2);
+    areaHaEl.textContent = formatAreaHa(areaM2);
+    perimEl.textContent = formatDistanceMeters(perimM);
+  } else {
+    metricsGrid.style.display = 'none';
+  }
+
+  if (btnCerrar) {
+    btnCerrar.disabled = count < 3;
+    btnCerrar.innerHTML = polyIsClosed ? '🔓 Seguir editando' : '✅ Cerrar Polígono';
+  }
+  if (btnDeshacer) btnDeshacer.disabled = count === 0;
+  if (btnLimpiar) btnLimpiar.disabled = count === 0;
+  if (btnGuardar) btnGuardar.style.display = (polyIsClosed && count >= 3) ? 'inline-flex' : 'none';
+  if (btnCopiar) btnCopiar.style.display = (count >= 3) ? 'inline-flex' : 'none';
 }
 
 function renderizarListaPuntos() {
@@ -1172,6 +1974,7 @@ function limpiarTodosPuntos() {
   if (savedPoints.length === 0) return;
   if (!confirm('¿Deseas vaciar toda la lista de puntos guardados?')) return;
   savedPoints = [];
+  savedPolygonClosed = false;
   localStorage.removeItem('jush_saved_points');
   renderizarPuntosEnMapa();
   renderizarListaPuntos();
@@ -1201,6 +2004,15 @@ function descargarKml() {
       <LabelStyle>
         <scale>0.9</scale>
       </LabelStyle>
+    </Style>
+    <Style id="jushrPoly">
+      <LineStyle>
+        <color>ff699605</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>4d81b910</color>
+      </PolyStyle>
     </Style>`;
 
   savedPoints.forEach(pt => {
@@ -1214,6 +2026,27 @@ function descargarKml() {
       </Point>
     </Placemark>`;
   });
+
+  if (savedPolygonClosed && savedPoints.length >= 3) {
+    const coords = savedPoints.map(pt => [pt.lat, pt.lon]);
+    const areaM2 = calculateGeodeticPolygonArea(coords);
+    const perimM = calculatePolygonPerimeter(coords, true);
+    const ringCoords = [...savedPoints, savedPoints[0]].map(pt => `${pt.lon},${pt.lat},0`).join(' ');
+    kml += `
+    <Placemark>
+      <name><![CDATA[Polígono_JUSHMRCB (${formatAreaM2(areaM2)})]]></name>
+      <description><![CDATA[Área: ${formatAreaM2(areaM2)} | Hectáreas: ${formatAreaHa(areaM2)} | Perímetro: ${formatDistanceMeters(perimM)} | Vértices: ${savedPoints.length}]]></description>
+      <styleUrl>#jushrPoly</styleUrl>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>${ringCoords}</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>`;
+  }
 
   kml += `
   </Document>
@@ -1459,6 +2292,13 @@ function buildRichFeaturePopupHtml(item) {
   if (item.lengthStr) {
     html += '<div class="geo-popup-row"><span>Longitud:</span> <strong>' + item.lengthStr + ' (' + item.meters + ' m)</strong></div>';
   }
+  if (item.areaM2Str) {
+    html += '<div class="geo-popup-row"><span>Área (m²):</span> <strong style="color:#059669">' + item.areaM2Str + '</strong></div>';
+    html += '<div class="geo-popup-row"><span>Hectáreas:</span> <strong>' + item.areaHaStr + '</strong></div>';
+  }
+  if (item.perimeterStr) {
+    html += '<div class="geo-popup-row"><span>Perímetro:</span> <strong>' + item.perimeterStr + '</strong></div>';
+  }
   if (item.vertices) {
     html += '<div class="geo-popup-row"><span>Vértices de trazo:</span> <strong>' + item.vertices + ' puntos</strong></div>';
   }
@@ -1695,7 +2535,8 @@ function parsePlacemarkElement(pm, parentPath, styles, styleMaps, counters) {
   // 3. Polygon
   const polyEl = pm.getElementsByTagName('Polygon')[0];
   if (polyEl) {
-    const coords = parseCoordinatesString(getDirectChildText(polyEl, 'coordinates'));
+    const polyCoordsEl = polyEl.getElementsByTagName('coordinates')[0];
+    const coords = parseCoordinatesString(polyCoordsEl ? polyCoordsEl.textContent : '');
     if (coords.length > 2) {
       counters.polys++;
       if (resolvedStyle && resolvedStyle.polyColor) {
@@ -1707,6 +2548,12 @@ function parsePlacemarkElement(pm, parentPath, styles, styleMaps, counters) {
         color = DISTINCT_LINE_COLORS[counters.polys % DISTINCT_LINE_COLORS.length];
       }
       const subtipo = categorizeCanalType(pmName, 'poly');
+      const areaM2 = calculateGeodeticPolygonArea(coords);
+      const perimM = calculatePolygonPerimeter(coords, true);
+      const areaM2Str = formatAreaM2(areaM2);
+      const areaHaStr = formatAreaHa(areaM2);
+      const perimeterStr = formatDistanceMeters(perimM);
+      const centroid = getPolygonCentroid(coords) || coords[0];
 
       const polygon = L.polygon(coords, {
         color: color,
@@ -1721,9 +2568,14 @@ function parsePlacemarkElement(pm, parentPath, styles, styleMaps, counters) {
         geomType: 'poly',
         subtipo: subtipo,
         color: color,
+        areaM2: areaM2,
+        areaM2Str: areaM2Str,
+        areaHaStr: areaHaStr,
+        perimeterStr: perimeterStr,
+        lengthStr: areaM2Str,
         vertices: coords.length,
         coords: coords,
-        centerCoord: coords[0],
+        centerCoord: centroid,
         comision: parentPath[1] || parentPath[0] || '',
         canal: parentPath[2] || parentPath[1] || '',
         attrs: attrs,
@@ -1735,7 +2587,7 @@ function parsePlacemarkElement(pm, parentPath, styles, styleMaps, counters) {
 
       const popupHtml = buildRichFeaturePopupHtml(item);
       polygon.bindPopup(popupHtml, { maxWidth: 330 });
-      polygon.bindTooltip(pmName, { sticky: true, opacity: 0.9 });
+      polygon.bindTooltip(pmName + ' (' + areaM2Str + ')', { sticky: true, opacity: 0.9 });
       polygon.on('click', () => {
         pulseHighlightFeature(polygon, 'poly', { color, fillColor: color, weight: 2.5, fillOpacity: polyFillOpacity });
         highlightTreeNode(pmId);
@@ -2262,12 +3114,28 @@ function switchSection(secId) {
   }
 }
 
-// Inicializar lista y evitar propagación de clicks desde el panel al mapa
+// Inicializar lista y evitar propagación de clicks desde los paneles al mapa
 const drawerEl = document.getElementById('geoDrawer');
 if (drawerEl && L.DomEvent) {
   L.DomEvent.disableClickPropagation(drawerEl);
   L.DomEvent.disableScrollPropagation(drawerEl);
 }
+const polyToolbarEl = document.getElementById('polyToolbar');
+if (polyToolbarEl && L.DomEvent) {
+  L.DomEvent.disableClickPropagation(polyToolbarEl);
+  L.DomEvent.disableScrollPropagation(polyToolbarEl);
+}
+
+// Atajos de teclado para modo polígono (Escape cierra, Ctrl+Z deshace último vértice)
+document.addEventListener('keydown', (e) => {
+  if (!polyDrawMode) return;
+  if (e.key === 'Escape') {
+    cerrarHerramientaPoligono();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    deshacerVerticePoligono();
+  }
+});
 
 renderizarPuntosEnMapa();
 renderizarListaPuntos();
